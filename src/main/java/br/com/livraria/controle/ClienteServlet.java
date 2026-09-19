@@ -16,7 +16,22 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-@WebServlet(urlPatterns = {"/admin/clientes", "/cliente/salvar", "/cliente/excluir"})
+@WebServlet(urlPatterns = {
+    "/admin/clientes",
+    "/admin/clientes/editar",
+    "/admin/clientes/alterar", 
+    "/cliente/salvar", 
+    "/cliente/excluir",
+    "/cliente/alterar_dados",
+    "/cliente/alterar_senha",
+    "/cliente/adicionar_endereco",
+    "/cliente/alterar_endereco",
+    "/cliente/excluir_endereco",
+    "/cliente/adicionar_cartao",
+    "/cliente/excluir_cartao",
+    "/cliente/tornar_principal_endereco",
+    "/cliente/tornar_principal_cartao"
+})
 public class ClienteServlet extends HttpServlet {
 
     private ClienteDAO clienteDAO = new ClienteDAO();
@@ -28,6 +43,56 @@ public class ClienteServlet extends HttpServlet {
             List<EntidadeDominio> clientes = clienteDAO.consultar(new Cliente());
             req.setAttribute("clientes", clientes);
             req.getRequestDispatcher("/WEB-INF/views/admin/clientes.jsp").forward(req, resp);
+                } else if (path.equals("/cliente/excluir_endereco")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                int cid = Integer.parseInt(req.getParameter("cid"));
+                Cliente c = clienteDAO.consultarPorId(cid);
+                if (c.getEnderecos().size() <= 1) {
+                    resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Você precisa ter pelo menos um endereço cadastrado.", "UTF-8"));
+                    return;
+                }
+                for (Endereco e : c.getEnderecos()) {
+                    if (e.getId() == id && e.getPreferencial()) {
+                        resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Não é possível excluir o endereço principal. Torne outro endereço como principal primeiro.", "UTF-8"));
+                        return;
+                    }
+                }
+                clienteDAO.excluirEndereco(id);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) { e.printStackTrace(); }
+        } else if (path.equals("/cliente/excluir_cartao")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                int cid = Integer.parseInt(req.getParameter("cid"));
+                Cliente c = clienteDAO.consultarPorId(cid);
+                if (c.getCartoes().size() <= 1) {
+                    resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Você precisa ter pelo menos um cartão cadastrado.", "UTF-8"));
+                    return;
+                }
+                for (CartaoCredito car : c.getCartoes()) {
+                    if (car.getId() == id && car.getPreferencial()) {
+                        resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Não é possível excluir o cartão principal. Torne outro cartão como principal primeiro.", "UTF-8"));
+                        return;
+                    }
+                }
+                clienteDAO.excluirCartao(id);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) { e.printStackTrace(); }
+        } else if (path.equals("/cliente/tornar_principal_endereco")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                int cid = Integer.parseInt(req.getParameter("cid"));
+                clienteDAO.tornarEnderecoPrincipal(id, cid);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) { e.printStackTrace(); }
+        } else if (path.equals("/cliente/tornar_principal_cartao")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                int cid = Integer.parseInt(req.getParameter("cid"));
+                clienteDAO.tornarCartaoPrincipal(id, cid);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) { e.printStackTrace(); }
         }
     }
 
@@ -42,17 +107,22 @@ public class ClienteServlet extends HttpServlet {
         req.setCharacterEncoding("UTF-8");
         
         if (path.equals("/cliente/salvar")) {
+            Cliente cliente = new Cliente();
             try {
-                Cliente cliente = new Cliente();
                 cliente.setNome(req.getParameter("nome"));
                 cliente.setEmail(req.getParameter("email"));
                 cliente.setCpf(unmask(req.getParameter("cpf")));
-                cliente.setTelefone(unmask(req.getParameter("telefone")));
+                cliente.setTipoTelefone(req.getParameter("tipo_telefone"));
+                cliente.setDdd(unmask(req.getParameter("ddd")));
+                cliente.setNumeroTelefone(unmask(req.getParameter("numero_telefone")));
                 
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
                 cliente.setDataNascimento(sdf.parse(req.getParameter("nascimento")));
                 cliente.setGenero(req.getParameter("genero"));
-                cliente.setSenha(req.getParameter("senha"));
+                
+                String senha = req.getParameter("senha");
+                String confirmaSenha = req.getParameter("confirma_senha");
+                cliente.setSenha(senha);
                 
                 // Múltiplos endereços
                 String[] ceps = req.getParameterValues("cep");
@@ -64,6 +134,14 @@ public class ClienteServlet extends HttpServlet {
                 String[] estados = req.getParameterValues("estado");
                 String[] tiposLogradouro = req.getParameterValues("tipo_logradouro");
                 String[] tiposResidencia = req.getParameterValues("tipo_residencia");
+                
+                String[] frasesIdentificacao = req.getParameterValues("frase_identificacao");
+                String[] paises = req.getParameterValues("pais");
+                String[] observacoes = req.getParameterValues("observacoes");
+                String[] tiposEndereco = req.getParameterValues("tipo_endereco");
+
+                boolean hasEntrega = false;
+                boolean hasCobranca = false;
 
                 if (ceps != null) {
                     for (int i = 0; i < ceps.length; i++) {
@@ -77,7 +155,21 @@ public class ClienteServlet extends HttpServlet {
                         endereco.setEstado(estados[i]);
                         endereco.setTipoLogradouro(tiposLogradouro[i]);
                         endereco.setTipoResidencia(tiposResidencia[i]);
-                        endereco.setTipoEndereco("Entrega");
+                        
+                        endereco.setFraseIdentificacao(frasesIdentificacao != null && frasesIdentificacao.length > i ? frasesIdentificacao[i] : null);
+                        endereco.setPais(paises != null && paises.length > i ? paises[i] : "Brasil");
+                        endereco.setObservacoes(observacoes != null && observacoes.length > i ? observacoes[i] : null);
+                        
+                        String tipoEnd = (tiposEndereco != null && tiposEndereco.length > i) ? tiposEndereco[i] : "Entrega";
+                        if (tipoEnd.equals("Ambos")) {
+                            hasEntrega = true;
+                            hasCobranca = true;
+                        } else if (tipoEnd.equals("Entrega")) {
+                            hasEntrega = true;
+                        } else if (tipoEnd.equals("Cobrança")) {
+                            hasCobranca = true;
+                        }
+                        endereco.setTipoEndereco(tipoEnd);
                         endereco.setPreferencial(i == 0);
                         cliente.getEnderecos().add(endereco);
                     }
@@ -104,6 +196,17 @@ public class ClienteServlet extends HttpServlet {
                     }
                 }
                 
+                // --- VALIDACOES NO FINAL ---
+                if (senha == null || !senha.equals(confirmaSenha)) {
+                    throw new RuntimeException("As senhas não conferem.");
+                }
+                if (!senha.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$")) {
+                    throw new RuntimeException("A senha deve conter no mínimo 8 caracteres, letras maiúsculas, minúsculas e caracteres especiais.");
+                }
+                if (ceps != null && (!hasEntrega || !hasCobranca)) {
+                    throw new RuntimeException("É obrigatório cadastrar pelo menos um endereço de Entrega e um de Cobrança (ou um que seja Ambos).");
+                }
+                
                 // Salvar no BD
                 clienteDAO.salvar(cliente);
                 
@@ -111,8 +214,116 @@ public class ClienteServlet extends HttpServlet {
             } catch (Exception e) {
                 e.printStackTrace();
                 req.setAttribute("erro", "Ocorreu um problema ao salvar: " + e.getMessage());
+                req.setAttribute("clienteRetorno", cliente);
                 req.setAttribute("bandeiras", clienteDAO.consultarBandeiras());
                 req.getRequestDispatcher("/WEB-INF/views/cliente/cadastro.jsp").forward(req, resp);
+            }
+        } else if (path.equals("/cliente/alterar_dados")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                Cliente c = new Cliente();
+                c.setId(id);
+                c.setNome(req.getParameter("nome"));
+                c.setEmail(req.getParameter("email"));
+                c.setTipoTelefone(req.getParameter("tipo_telefone"));
+                c.setDdd(unmask(req.getParameter("ddd")));
+                c.setNumeroTelefone(unmask(req.getParameter("numero_telefone")));
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                c.setDataNascimento(sdf.parse(req.getParameter("nascimento")));
+                c.setGenero(req.getParameter("genero"));
+                clienteDAO.alterar(c);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) {
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true");
+            }
+        } else if (path.equals("/cliente/alterar_senha")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                String atual = req.getParameter("senha_atual");
+                String nova = req.getParameter("nova_senha");
+                String conf = req.getParameter("confirma_senha");
+                
+                Cliente c = clienteDAO.consultarPorId(id);
+                String hashAtual = br.com.livraria.util.SenhaUtil.hashSenha(atual);
+                if (c == null || (!hashAtual.equals(c.getSenha()) && !atual.equals(c.getSenha()))) {
+                    throw new RuntimeException("Senha atual incorreta");
+                }
+                if (!nova.equals(conf)) {
+                    throw new RuntimeException("Novas senhas não conferem");
+                }
+                if (!nova.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$")) {
+                    throw new RuntimeException("Senha fraca");
+                }
+                String hashNova = br.com.livraria.util.SenhaUtil.hashSenha(nova);
+                clienteDAO.alterarSenha(id, hashNova);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) {
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage(), "UTF-8"));
+            }
+        } else if (path.equals("/cliente/adicionar_endereco")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("cliente_id"));
+                Endereco endereco = new Endereco();
+                endereco.setCep(unmask(req.getParameter("cep")));
+                endereco.setLogradouro(req.getParameter("logradouro"));
+                endereco.setNumero(req.getParameter("numero"));
+                endereco.setComplemento(req.getParameter("complemento"));
+                endereco.setBairro(req.getParameter("bairro"));
+                endereco.setCidade(req.getParameter("cidade"));
+                endereco.setEstado(req.getParameter("estado"));
+                endereco.setTipoLogradouro(req.getParameter("tipo_logradouro"));
+                endereco.setTipoResidencia(req.getParameter("tipo_residencia"));
+                endereco.setFraseIdentificacao(req.getParameter("frase_identificacao"));
+                endereco.setPais(req.getParameter("pais"));
+                endereco.setObservacoes(req.getParameter("observacoes"));
+                endereco.setTipoEndereco(req.getParameter("tipo_endereco"));
+                endereco.setPreferencial(false);
+                clienteDAO.adicionarEndereco(endereco, id);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else if (path.equals("/cliente/alterar_endereco")) {
+            try {
+                Endereco endereco = new Endereco();
+                endereco.setId(Integer.parseInt(req.getParameter("endereco_id")));
+                endereco.setCep(unmask(req.getParameter("cep")));
+                endereco.setLogradouro(req.getParameter("logradouro"));
+                endereco.setNumero(req.getParameter("numero"));
+                endereco.setComplemento(req.getParameter("complemento"));
+                endereco.setBairro(req.getParameter("bairro"));
+                endereco.setCidade(req.getParameter("cidade"));
+                endereco.setEstado(req.getParameter("estado"));
+                endereco.setTipoLogradouro(req.getParameter("tipo_logradouro"));
+                endereco.setTipoResidencia(req.getParameter("tipo_residencia"));
+                endereco.setFraseIdentificacao(req.getParameter("frase_identificacao"));
+                endereco.setPais(req.getParameter("pais"));
+                endereco.setObservacoes(req.getParameter("observacoes"));
+                endereco.setTipoEndereco(req.getParameter("tipo_endereco"));
+                endereco.setPreferencial(false);
+                clienteDAO.alterarEndereco(endereco);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else if (path.equals("/cliente/adicionar_cartao")) {
+            try {
+                int id = Integer.parseInt(req.getParameter("cliente_id"));
+                CartaoCredito cartao = new CartaoCredito();
+                cartao.setNumero(unmask(req.getParameter("cartao_numero")));
+                cartao.setNomeImpresso(req.getParameter("cartao_titular"));
+                cartao.setValidade(unmask(req.getParameter("cartao_validade")));
+                cartao.setCvv(req.getParameter("cartao_cvv"));
+                cartao.setPreferencial(false);
+                Bandeira bandeira = new Bandeira();
+                bandeira.setNome(req.getParameter("cartao_bandeira"));
+                cartao.setBandeira(bandeira);
+                clienteDAO.adicionarCartao(cartao, id);
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         } else if (path.equals("/cliente/excluir")) {
             try {

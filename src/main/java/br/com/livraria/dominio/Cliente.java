@@ -9,7 +9,9 @@ public class Cliente extends EntidadeDominio {
     private String genero;
     private Date dataNascimento;
     private String cpf;
-    private String telefone;
+    private String tipoTelefone;
+    private String ddd;
+    private String numeroTelefone;
     private String email;
     private String senha;
     private Integer ranking = 0;
@@ -31,8 +33,14 @@ public class Cliente extends EntidadeDominio {
     public String getCpf() { return cpf; }
     public void setCpf(String cpf) { this.cpf = cpf; }
 
-    public String getTelefone() { return telefone; }
-    public void setTelefone(String telefone) { this.telefone = telefone; }
+    public String getTipoTelefone() { return tipoTelefone; }
+    public void setTipoTelefone(String tipoTelefone) { this.tipoTelefone = tipoTelefone; }
+
+    public String getDdd() { return ddd; }
+    public void setDdd(String ddd) { this.ddd = ddd; }
+
+    public String getNumeroTelefone() { return numeroTelefone; }
+    public void setNumeroTelefone(String numeroTelefone) { this.numeroTelefone = numeroTelefone; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }

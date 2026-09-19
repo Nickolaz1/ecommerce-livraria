@@ -21,11 +21,20 @@
   <div id="admin-nav"></div>
 
   <section class="card card-sm">
-    <div class="row gap-3 wrapflex">
-      <input class="field" style="flex:1;min-width:16rem" type="text" placeholder="Buscar por nome, e-mail ou CPF" />
-      <select class="field" style="width:auto"><option>Todos os rankings</option><option>Ouro</option><option>Prata</option><option>Bronze</option></select>
-      <button class="btn btn-leaf" style="padding:.625rem 1.5rem;font-size:.875rem">Buscar</button>
-    </div>
+    <form action="${pageContext.request.contextPath}/admin/clientes" method="GET">
+      <div class="row gap-3 wrapflex">
+        <input class="field" style="flex:1;min-width:16rem" type="text" name="busca" placeholder="Buscar por nome, e-mail ou CPF" value="${param.busca}" />
+        <select name="ranking" class="field" style="width:auto">
+          <option value="Todos" ${param.ranking == 'Todos' ? 'selected' : ''}>Todos os rankings</option>
+          <option value="3" ${param.ranking == '3' ? 'selected' : ''}>Ouro</option>
+          <option value="2" ${param.ranking == '2' ? 'selected' : ''}>Prata</option>
+          <option value="1" ${param.ranking == '1' ? 'selected' : ''}>Bronze</option>
+          <option value="0" ${param.ranking == '0' ? 'selected' : ''}>Novo</option>
+        </select>
+        <button type="submit" class="btn btn-leaf" style="padding:.625rem 1.5rem;font-size:.875rem">Buscar</button>
+        <a href="${pageContext.request.contextPath}/admin/clientes" class="btn" style="padding:.625rem 1.5rem;font-size:.875rem">Limpar</a>
+      </div>
+    </form>
   </section>
 
   <section class="table-wrap section">
@@ -39,17 +48,30 @@
             <td class="serif">${cliente.nome}</td>
             <td class="muted">${cliente.email}</td>
             <td class="muted">${cliente.cpf}</td>
-            <td><span class="status-badge status-aberto"><c:choose><c:when test="${cliente.ranking == 0}">Novo</c:when><c:otherwise>Ouro</c:otherwise></c:choose></span></td>
+            <td>
+                 <c:choose>
+                    <c:when test="${cliente.ranking == 3}"><span class="status-badge" style="background:#fef08a;color:#854d0e">Ouro</span></c:when>
+                    <c:when test="${cliente.ranking == 2}"><span class="status-badge" style="background:#e5e7eb;color:#374151">Prata</span></c:when>
+                    <c:when test="${cliente.ranking == 1}"><span class="status-badge" style="background:#fed7aa;color:#9a3412">Bronze</span></c:when>
+                    <c:otherwise><span class="status-badge" style="background:#bfdbfe;color:#1e3a8a">Novo</span></c:otherwise>
+                 </c:choose>
+               </td>
             <td>0</td>
             <td>R$ 0,00</td>
             <td>
               <div class="row gap-2">
-                <button class="btn">Ver histórico</button>
-                <button class="btn">Editar cadastro</button>
-                <form action="${pageContext.request.contextPath}/cliente/excluir" method="POST" style="display:inline;">
-                    <input type="hidden" name="id" value="${cliente.id}" />
-                    <button class="btn btn-leaf" type="submit">Inativar</button>
-                </form>
+                <a href="${pageContext.request.contextPath}/admin/clientes/editar?id=${cliente.id}" class="btn">Editar cadastro</a>
+                <c:choose>
+                    <c:when test="${cliente.ativo}">
+                        <form action="${pageContext.request.contextPath}/cliente/excluir" method="POST" style="display:inline;">
+                            <input type="hidden" name="id" value="${cliente.id}" />
+                            <button class="btn" style="background:#dc2626;color:#fff" type="submit">Inativar</button>
+                        </form>
+                    </c:when>
+                    <c:otherwise>
+                        <span class="status-badge" style="background:#fca5a5;color:#991b1b">Inativo</span>
+                    </c:otherwise>
+                </c:choose>
               </div>
             </td>
           </tr>

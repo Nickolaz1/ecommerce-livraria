@@ -29,18 +29,20 @@ public class ClienteDAO implements IDAO {
             conn.setAutoCommit(false);
 
             // Inserir Cliente
-            String sqlCliente = "INSERT INTO clientes (nome, genero, data_nascimento, cpf, telefone, email, senha, ranking, ativo) "
-                              + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sqlCliente = "INSERT INTO clientes (nome, genero, data_nascimento, cpf, tipo_telefone, ddd, numero_telefone, email, senha, ranking, ativo) "
+                              + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             pst = conn.prepareStatement(sqlCliente, Statement.RETURN_GENERATED_KEYS);
             pst.setString(1, cliente.getNome());
             pst.setString(2, cliente.getGenero());
             pst.setDate(3, new java.sql.Date(cliente.getDataNascimento().getTime()));
             pst.setString(4, cliente.getCpf());
-            pst.setString(5, cliente.getTelefone());
-            pst.setString(6, cliente.getEmail());
-            pst.setString(7, SenhaUtil.hashSenha(cliente.getSenha()));
-            pst.setInt(8, cliente.getRanking());
-            pst.setBoolean(9, cliente.getAtivo());
+            pst.setString(5, cliente.getTipoTelefone());
+            pst.setString(6, cliente.getDdd());
+            pst.setString(7, cliente.getNumeroTelefone());
+            pst.setString(8, cliente.getEmail());
+            pst.setString(9, SenhaUtil.hashSenha(cliente.getSenha()));
+            pst.setInt(10, cliente.getRanking());
+            pst.setBoolean(11, cliente.getAtivo());
 
             pst.executeUpdate();
 
@@ -52,8 +54,8 @@ public class ClienteDAO implements IDAO {
             }
 
             // Inserir Endereços
-            String sqlEndereco = "INSERT INTO enderecos (cliente_id, tipo_residencia, tipo_logradouro, logradouro, numero, complemento, bairro, cep, cidade, estado, pais, observacoes, tipo_endereco, preferencial) "
-                               + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sqlEndereco = "INSERT INTO enderecos (cliente_id, tipo_residencia, tipo_logradouro, logradouro, numero, complemento, bairro, cep, cidade, estado, pais, observacoes, tipo_endereco, frase_identificacao, preferencial) "
+                               + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pstEnd = conn.prepareStatement(sqlEndereco);
             for (Endereco e : cliente.getEnderecos()) {
                 pstEnd.setInt(1, clienteId);
@@ -66,10 +68,11 @@ public class ClienteDAO implements IDAO {
                 pstEnd.setString(8, e.getCep());
                 pstEnd.setString(9, e.getCidade());
                 pstEnd.setString(10, e.getEstado());
-                pstEnd.setString(11, e.getPais());
+                pstEnd.setString(11, e.getPais() != null && !e.getPais().isEmpty() ? e.getPais() : "Brasil");
                 pstEnd.setString(12, e.getObservacoes());
                 pstEnd.setString(13, e.getTipoEndereco());
-                pstEnd.setBoolean(14, e.getPreferencial());
+                pstEnd.setString(14, e.getFraseIdentificacao());
+                pstEnd.setBoolean(15, e.getPreferencial());
                 pstEnd.executeUpdate();
             }
 
@@ -139,7 +142,23 @@ public class ClienteDAO implements IDAO {
 
     @Override
     public void alterar(EntidadeDominio entidade) {
-        // Implementar a alteração do cliente
+        Cliente c = (Cliente) entidade;
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement(
+                "UPDATE clientes SET nome=?, email=?, tipo_telefone=?, ddd=?, numero_telefone=?, data_nascimento=?, genero=? WHERE id=?"
+             )) {
+            pst.setString(1, c.getNome());
+            pst.setString(2, c.getEmail());
+            pst.setString(3, c.getTipoTelefone());
+            pst.setString(4, c.getDdd());
+            pst.setString(5, c.getNumeroTelefone());
+            pst.setDate(6, new java.sql.Date(c.getDataNascimento().getTime()));
+            pst.setString(7, c.getGenero());
+            pst.setInt(8, c.getId());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao alterar dados do cliente", e);
+        }
     }
 
     @Override
@@ -157,23 +176,280 @@ public class ClienteDAO implements IDAO {
     @Override
     public List<EntidadeDominio> consultar(EntidadeDominio entidade) {
         List<EntidadeDominio> clientes = new ArrayList<>();
+        Cliente filtro = (Cliente) entidade;
+        
+        StringBuilder sql = new StringBuilder("SELECT * FROM clientes WHERE 1=1");
+        
+        if (filtro.getNome() != null && !filtro.getNome().trim().isEmpty()) {
+            sql.append(" AND (nome ILIKE ? OR email ILIKE ? OR cpf ILIKE ?)");
+        }
+        if (filtro.getRanking() != null) {
+            sql.append(" AND ranking = ?");
+        }
+        
+        sql.append(" ORDER BY id DESC");
+        
         try (Connection conn = Conexao.getConnection();
-             PreparedStatement pst = conn.prepareStatement("SELECT * FROM clientes");
-             ResultSet rs = pst.executeQuery()) {
+             PreparedStatement pst = conn.prepareStatement(sql.toString())) {
+            
+            int p = 1;
+            if (filtro.getNome() != null && !filtro.getNome().trim().isEmpty()) {
+                String term = "%" + filtro.getNome() + "%";
+                pst.setString(p++, term);
+                pst.setString(p++, term);
+                pst.setString(p++, term);
+            }
+            if (filtro.getRanking() != null) {
+                pst.setInt(p++, filtro.getRanking());
+            }
 
-            while (rs.next()) {
-                Cliente c = new Cliente();
-                c.setId(rs.getInt("id"));
-                c.setNome(rs.getString("nome"));
-                c.setEmail(rs.getString("email"));
-                c.setCpf(rs.getString("cpf"));
-                c.setRanking(rs.getInt("ranking"));
-                c.setAtivo(rs.getBoolean("ativo"));
-                clientes.add(c);
+            try (ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    Cliente c = new Cliente();
+                    c.setId(rs.getInt("id"));
+                    c.setNome(rs.getString("nome"));
+                    c.setEmail(rs.getString("email"));
+                    c.setCpf(rs.getString("cpf"));
+                    c.setRanking(rs.getInt("ranking"));
+                    c.setAtivo(rs.getBoolean("ativo"));
+                    clientes.add(c);
+                }
             }
         } catch (SQLException e) {
             throw new RuntimeException("Erro ao consultar clientes", e);
         }
         return clientes;
+    }
+
+    public Cliente consultarPorId(int id) {
+        Cliente cliente = null;
+        try (Connection conn = Conexao.getConnection()) {
+            String sql = "SELECT * FROM clientes WHERE id = ?";
+            PreparedStatement pst = conn.prepareStatement(sql);
+            pst.setInt(1, id);
+            ResultSet rs = pst.executeQuery();
+            if (rs.next()) {
+                cliente = new Cliente();
+                cliente.setId(rs.getInt("id"));
+                cliente.setNome(rs.getString("nome"));
+                cliente.setEmail(rs.getString("email"));
+                cliente.setCpf(rs.getString("cpf"));
+                cliente.setTipoTelefone(rs.getString("tipo_telefone"));
+                cliente.setDdd(rs.getString("ddd"));
+                cliente.setNumeroTelefone(rs.getString("numero_telefone"));
+                cliente.setDataNascimento(rs.getDate("data_nascimento"));
+                cliente.setGenero(rs.getString("genero"));
+                cliente.setSenha(rs.getString("senha"));
+                cliente.setRanking(rs.getInt("ranking"));
+                cliente.setAtivo(rs.getBoolean("ativo"));
+                
+                String sqlEnd = "SELECT * FROM enderecos WHERE cliente_id = ?";
+                PreparedStatement pstEnd = conn.prepareStatement(sqlEnd);
+                pstEnd.setInt(1, id);
+                ResultSet rsEnd = pstEnd.executeQuery();
+                while (rsEnd.next()) {
+                    Endereco e = new Endereco();
+                    e.setId(rsEnd.getInt("id"));
+                    e.setTipoLogradouro(rsEnd.getString("tipo_logradouro"));
+                    e.setLogradouro(rsEnd.getString("logradouro"));
+                    e.setNumero(rsEnd.getString("numero"));
+                    e.setComplemento(rsEnd.getString("complemento"));
+                    e.setBairro(rsEnd.getString("bairro"));
+                    e.setCep(rsEnd.getString("cep"));
+                    e.setCidade(rsEnd.getString("cidade"));
+                    e.setEstado(rsEnd.getString("estado"));
+                    e.setPais(rsEnd.getString("pais"));
+                    e.setObservacoes(rsEnd.getString("observacoes"));
+                    e.setTipoEndereco(rsEnd.getString("tipo_endereco"));
+                    e.setTipoResidencia(rsEnd.getString("tipo_residencia"));
+                    e.setFraseIdentificacao(rsEnd.getString("frase_identificacao"));
+                    e.setPreferencial(rsEnd.getBoolean("preferencial"));
+                    cliente.getEnderecos().add(e);
+                }
+                
+                String sqlCar = "SELECT c.*, b.nome as bandeira_nome FROM cartoes_credito c JOIN bandeiras b ON c.bandeira_id = b.id WHERE c.cliente_id = ?";
+                PreparedStatement pstCar = conn.prepareStatement(sqlCar);
+                pstCar.setInt(1, id);
+                ResultSet rsCar = pstCar.executeQuery();
+                while (rsCar.next()) {
+                    CartaoCredito c = new CartaoCredito();
+                    c.setId(rsCar.getInt("id"));
+                    c.setNumero(rsCar.getString("numero"));
+                    c.setNomeImpresso(rsCar.getString("nome_impresso"));
+                    c.setValidade(rsCar.getString("validade"));
+                    c.setCvv(rsCar.getString("cvv"));
+                    c.setPreferencial(rsCar.getBoolean("preferencial"));
+                    Bandeira b = new Bandeira();
+                    b.setId(rsCar.getInt("bandeira_id"));
+                    b.setNome(rsCar.getString("bandeira_nome"));
+                    c.setBandeira(b);
+                    cliente.getCartoes().add(c);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return cliente;
+    }
+
+    
+    public void alterarAdmin(Cliente cliente) {
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement(
+                "UPDATE clientes SET nome=?, genero=?, data_nascimento=?, cpf=?, tipo_telefone=?, ddd=?, numero_telefone=?, email=?, ranking=?, ativo=? WHERE id=?")) {
+            pst.setString(1, cliente.getNome());
+            pst.setString(2, cliente.getGenero());
+            pst.setDate(3, new java.sql.Date(cliente.getDataNascimento().getTime()));
+            pst.setString(4, cliente.getCpf());
+            pst.setString(5, cliente.getTipoTelefone());
+            pst.setString(6, cliente.getDdd());
+            pst.setString(7, cliente.getNumeroTelefone());
+            pst.setString(8, cliente.getEmail());
+            pst.setInt(9, cliente.getRanking());
+            pst.setBoolean(10, cliente.getAtivo());
+            pst.setInt(11, cliente.getId());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao alterar cliente via Admin", e);
+        }
+    }
+
+    public void alterarSenha(int idCliente, String novaSenha) {
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement("UPDATE clientes SET senha = ? WHERE id = ?")) {
+            pst.setString(1, novaSenha);
+            pst.setInt(2, idCliente);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao alterar senha", e);
+        }
+    }
+
+    public void adicionarEndereco(Endereco e, int clienteId) {
+        try (Connection conn = Conexao.getConnection()) {
+            String sqlEnd = "INSERT INTO enderecos (cliente_id, tipo_residencia, tipo_logradouro, logradouro, numero, bairro, cep, cidade, estado, pais, observacoes, tipo_endereco, frase_identificacao, preferencial, complemento) "
+                          + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            PreparedStatement pstEnd = conn.prepareStatement(sqlEnd);
+            pstEnd.setInt(1, clienteId);
+            pstEnd.setString(2, e.getTipoResidencia());
+            pstEnd.setString(3, e.getTipoLogradouro());
+            pstEnd.setString(4, e.getLogradouro());
+            pstEnd.setString(5, e.getNumero());
+            pstEnd.setString(6, e.getBairro());
+            pstEnd.setString(7, e.getCep());
+            pstEnd.setString(8, e.getCidade());
+            pstEnd.setString(9, e.getEstado());
+            pstEnd.setString(10, e.getPais() != null ? e.getPais() : "Brasil");
+            pstEnd.setString(11, e.getObservacoes());
+            pstEnd.setString(12, e.getTipoEndereco());
+            pstEnd.setString(13, e.getFraseIdentificacao());
+            pstEnd.setBoolean(14, e.getPreferencial());
+            pstEnd.setString(15, e.getComplemento());
+            pstEnd.executeUpdate();
+        } catch (SQLException ex) {
+            throw new RuntimeException("Erro ao inserir endereço", ex);
+        }
+    }
+    
+    public void alterarEndereco(Endereco e) {
+        try (Connection conn = Conexao.getConnection()) {
+            String sqlEnd = "UPDATE enderecos SET tipo_residencia=?, tipo_logradouro=?, logradouro=?, numero=?, bairro=?, cep=?, cidade=?, estado=?, pais=?, observacoes=?, tipo_endereco=?, frase_identificacao=?, preferencial=?, complemento=? WHERE id=?";
+            PreparedStatement pstEnd = conn.prepareStatement(sqlEnd);
+            pstEnd.setString(1, e.getTipoResidencia());
+            pstEnd.setString(2, e.getTipoLogradouro());
+            pstEnd.setString(3, e.getLogradouro());
+            pstEnd.setString(4, e.getNumero());
+            pstEnd.setString(5, e.getBairro());
+            pstEnd.setString(6, e.getCep());
+            pstEnd.setString(7, e.getCidade());
+            pstEnd.setString(8, e.getEstado());
+            pstEnd.setString(9, e.getPais());
+            pstEnd.setString(10, e.getObservacoes());
+            pstEnd.setString(11, e.getTipoEndereco());
+            pstEnd.setString(12, e.getFraseIdentificacao());
+            pstEnd.setBoolean(13, e.getPreferencial());
+            pstEnd.setString(14, e.getComplemento());
+            pstEnd.setInt(15, e.getId());
+            pstEnd.executeUpdate();
+        } catch (SQLException ex) {
+            throw new RuntimeException("Erro ao alterar endereço", ex);
+        }
+    }
+
+    public void excluirEndereco(int idEndereco) {
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement("DELETE FROM enderecos WHERE id = ?")) {
+            pst.setInt(1, idEndereco);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao excluir endereco", e);
+        }
+    }
+
+    public void adicionarCartao(CartaoCredito c, int clienteId) {
+        try (Connection conn = Conexao.getConnection()) {
+            String sqlCartao = "INSERT INTO cartoes_credito (cliente_id, bandeira_id, numero, nome_impresso, validade, cvv, preferencial) "
+                             + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            PreparedStatement pstCar = conn.prepareStatement(sqlCartao);
+            pstCar.setInt(1, clienteId);
+            int bandeiraId = buscarBandeiraId(c.getBandeira().getNome(), conn);
+            pstCar.setInt(2, bandeiraId);
+            pstCar.setString(3, c.getNumero());
+            pstCar.setString(4, c.getNomeImpresso());
+            pstCar.setString(5, c.getValidade());
+            pstCar.setString(6, c.getCvv());
+            pstCar.setBoolean(7, c.getPreferencial());
+            pstCar.executeUpdate();
+        } catch (SQLException ex) {
+            throw new RuntimeException("Erro ao adicionar cartão", ex);
+        }
+    }
+
+    public void excluirCartao(int idCartao) {
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement("DELETE FROM cartoes_credito WHERE id = ?")) {
+            pst.setInt(1, idCartao);
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao excluir cartao", e);
+        }
+    }
+
+    public void tornarEnderecoPrincipal(int idEndereco, int idCliente) {
+        try (Connection conn = Conexao.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pst1 = conn.prepareStatement("UPDATE enderecos SET preferencial = false WHERE cliente_id = ?");
+                 PreparedStatement pst2 = conn.prepareStatement("UPDATE enderecos SET preferencial = true WHERE id = ?")) {
+                pst1.setInt(1, idCliente);
+                pst1.executeUpdate();
+                pst2.setInt(1, idEndereco);
+                pst2.executeUpdate();
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException("Erro ao tornar endereco principal", ex);
+        }
+    }
+
+    public void tornarCartaoPrincipal(int idCartao, int idCliente) {
+        try (Connection conn = Conexao.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pst1 = conn.prepareStatement("UPDATE cartoes_credito SET preferencial = false WHERE cliente_id = ?");
+                 PreparedStatement pst2 = conn.prepareStatement("UPDATE cartoes_credito SET preferencial = true WHERE id = ?")) {
+                pst1.setInt(1, idCliente);
+                pst1.executeUpdate();
+                pst2.setInt(1, idCartao);
+                pst2.executeUpdate();
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException ex) {
+            throw new RuntimeException("Erro ao tornar cartao principal", ex);
+        }
     }
 }

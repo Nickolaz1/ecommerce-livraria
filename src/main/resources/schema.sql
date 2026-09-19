@@ -7,7 +7,9 @@ CREATE TABLE clientes (
     genero VARCHAR(50),
     data_nascimento DATE NOT NULL,
     cpf VARCHAR(14) NOT NULL UNIQUE,
-    telefone VARCHAR(20) NOT NULL,
+    tipo_telefone VARCHAR(20) NOT NULL,
+    ddd VARCHAR(3) NOT NULL,
+    numero_telefone VARCHAR(15) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     ranking INT DEFAULT 0,
@@ -30,6 +32,8 @@ CREATE TABLE enderecos (
     pais VARCHAR(50) DEFAULT 'Brasil',
     observacoes TEXT,
     tipo_endereco VARCHAR(50) NOT NULL,
+    frase_identificacao VARCHAR(100),
+    preferencial BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE CASCADE
 );
 

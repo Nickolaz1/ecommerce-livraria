@@ -26,6 +26,16 @@ public class NavegacaoClienteServlet extends HttpServlet {
         if ("/cliente/cadastro".equals(path)) {
             br.com.livraria.dao.ClienteDAO dao = new br.com.livraria.dao.ClienteDAO();
             req.setAttribute("bandeiras", dao.consultarBandeiras());
+        } else if ("/cliente/conta".equals(path)) {
+            br.com.livraria.dao.ClienteDAO dao = new br.com.livraria.dao.ClienteDAO();
+            java.util.List<br.com.livraria.dominio.EntidadeDominio> clientes = dao.consultar(new br.com.livraria.dominio.Cliente());
+            if (!clientes.isEmpty()) {
+                // Pega o id do primeiro cliente (ou do recém cadastrado)
+                int lastId = clientes.get(0).getId();
+                br.com.livraria.dominio.Cliente logado = dao.consultarPorId(lastId);
+                req.setAttribute("cliente", logado);
+                req.setAttribute("bandeiras", dao.consultarBandeiras());
+            }
         }
         String view = "/WEB-INF/views" + path + ".jsp";
         req.getRequestDispatcher(view).forward(req, resp);
