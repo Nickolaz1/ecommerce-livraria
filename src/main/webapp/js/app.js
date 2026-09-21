@@ -230,3 +230,44 @@ $(function () {
       }
   });
 });
+
+$(function() {
+
+  // Mascara Global para CPF Edit
+  $(document).on('input', '#cpfEdit', function(e) {
+      let v = e.target.value.replace(/\D/g, "");
+      if (v.length > 11) v = v.substring(0, 11);
+      if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+      else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+      else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+      e.target.value = v;
+  });
+
+  // Mascara Global para Telefone Edit
+  function formatPhoneEditGlobal() {
+      let tipo = $('#tipo_telefoneEdit').val();
+      let input = $('#telefoneEdit');
+      if(!input.length) return;
+      let v = input.val().replace(/\D/g, "");
+      if (tipo === 'Celular') {
+          input.attr('maxlength', '10');
+          v = v.substring(0, 9);
+          if(v.length > 5) v = v.replace(/(\d{5})(\d)/, "$1-$2");
+      } else {
+          input.attr('maxlength', '9');
+          v = v.substring(0, 8);
+          if(v.length > 4) v = v.replace(/(\d{4})(\d)/, "$1-$2");
+      }
+      input.val(v);
+  }
+  $(document).on('input', '#telefoneEdit', formatPhoneEditGlobal);
+  $(document).on('change', '#tipo_telefoneEdit', formatPhoneEditGlobal);
+  
+  // Apply phone format immediately if it's already on the screen
+  $(function() {
+      if($('#telefoneEdit').length) {
+          formatPhoneEditGlobal();
+      }
+  });
+
+});

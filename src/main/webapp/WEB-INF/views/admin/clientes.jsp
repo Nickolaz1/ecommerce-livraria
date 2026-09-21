@@ -49,7 +49,7 @@
           <tr>
             <td class="serif">${cliente.nome}</td>
             <td class="muted">${cliente.email}</td>
-            <td class="muted">${cliente.cpf}</td>
+            <td class="muted" style="white-space: nowrap;">${cliente.cpfFormatado}</td>
             <td>
                  <c:choose>
                     <c:when test="${cliente.ranking == 3}"><span class="status-badge" style="background:#fef08a;color:#854d0e">Ouro</span></c:when>
@@ -101,7 +101,7 @@
           <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Dados Pessoais</p>
         </div>
         <p class="small" style="font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; color: #334155;">${clienteSelecionado.nome}</p>
-        <p class="small muted mt-1"><i class="fa-solid fa-id-card" style="width:20px; text-align:center;"></i> ${clienteSelecionado.cpf}</p>
+        <p class="small muted mt-1"><i class="fa-solid fa-id-card" style="width:20px; text-align:center;"></i> ${clienteSelecionado.cpfFormatado}</p>
         <p class="small muted mt-1"><i class="fa-solid fa-envelope" style="width:20px; text-align:center;"></i> ${clienteSelecionado.email}</p>
         <p class="small muted mt-1"><i class="fa-solid fa-cake-candles" style="width:20px; text-align:center;"></i> ${clienteSelecionado.genero} &mdash; <fmt:formatDate value="${clienteSelecionado.dataNascimento}" pattern="dd/MM/yyyy"/></p>
         <p class="small muted mt-1"><i class="fa-solid fa-phone" style="width:20px; text-align:center;"></i> (${clienteSelecionado.ddd}) ${clienteSelecionado.numeroTelefone} <span style="font-size: 0.8em; opacity: 0.7;">(${clienteSelecionado.tipoTelefone})</span></p>
@@ -245,7 +245,7 @@
         </div>
         <div>
           <label class="lbl">CPF</label>
-          <input class="field field-card" type="text" id="cpfEdit" name="cpf" value="${clienteEditando.cpf}" required maxlength="14" />
+          <input class="field field-card" type="text" id="cpfEdit" name="cpf" value="${clienteEditando.cpfFormatado}" required maxlength="14" />
         </div>
         <div>
           <label class="lbl">Data de nascimento</label>
@@ -338,36 +338,7 @@
 
   </div>
 </div>
-<script>
-  function formatPhoneEdit() {
-      let tipo = $('#tipo_telefoneEdit').val();
-      let input = $('#telefoneEdit');
-      if(!input.length) return;
-      let v = input.val().replace(/\D/g, "");
-      if (tipo === 'Celular') {
-          input.attr('maxlength', '10');
-          v = v.substring(0, 9);
-          if(v.length > 5) v = v.replace(/(\d{5})(\d)/, "$1-$2");
-      } else {
-          input.attr('maxlength', '9');
-          v = v.substring(0, 8);
-          if(v.length > 4) v = v.replace(/(\d{4})(\d)/, "$1-$2");
-      }
-      input.val(v);
-  }
-  $('#telefoneEdit').on('input', formatPhoneEdit);
-  $('#tipo_telefoneEdit').on('change', formatPhoneEdit);
-  formatPhoneEdit();
 
-  $('#cpfEdit').on('input', function(e) {
-      let v = e.target.value.replace(/\D/g, "");
-      if (v.length > 11) v = v.substring(0, 11);
-      if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
-      else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
-      else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, "$1.$2");
-      e.target.value = v;
-  });
-</script>
 </c:if>
 
 
@@ -586,6 +557,7 @@
     </form>
   </div>
 </div>
+
 
 </body>
 </html>

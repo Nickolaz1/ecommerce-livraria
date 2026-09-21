@@ -43,7 +43,7 @@
       <div class="grid grid-2 mt-6" style="gap:1.25rem">
         <div><label class="lbl">Nome completo</label><input class="field field-card" type="text" name="nome" value="${cliente.nome}" required /></div>
         <div><label class="lbl">E-mail</label><input class="field field-card" type="email" name="email" value="${cliente.email}" required /></div>
-        <div><label class="lbl">CPF</label><input id="cpf" class="field field-card" type="text" value="${cliente.cpf}" disabled /></div>
+        <div><label class="lbl">CPF</label><input id="cpf" class="field field-card" type="text" value="${cliente.cpfFormatado}" disabled /></div>
         <div style="display:flex; gap:0.5rem">
           <div style="flex:1"><label class="lbl">Telefone</label><select id="tipo_telefone" name="tipo_telefone" class="field field-card"><option value="Celular" ${cliente.tipoTelefone == 'Celular'?'selected':''}>Celular</option><option value="Fixo" ${cliente.tipoTelefone == 'Fixo'?'selected':''}>Fixo</option></select></div>
           <div style="width:70px"><label class="lbl">DDD</label><input class="field field-card" type="text" name="ddd" value="${cliente.ddd}" required maxlength="3" /></div>

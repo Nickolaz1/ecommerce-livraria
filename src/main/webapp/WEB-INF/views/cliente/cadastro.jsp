@@ -50,7 +50,7 @@
         </div>
         <div>
           <label class="lbl" for="cpf">CPF *</label>
-          <input class="field field-card" type="text" id="cpf" name="cpf" placeholder="000.000.000-00" required maxlength="14" value="${clienteRetorno.cpf}" />
+          <input class="field field-card" type="text" id="cpf" name="cpf" placeholder="000.000.000-00" required maxlength="14" value="${clienteRetorno.cpfFormatado}" />
         </div>
         <div style="grid-column: span 1;">
           <div style="display: flex; gap: 0.5rem;">
