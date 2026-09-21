@@ -36,7 +36,7 @@
     </div>
   </c:if>
 
-  <form action="${pageContext.request.contextPath}/cliente/alterar_dados" method="post">
+  <form class="section" action="${pageContext.request.contextPath}/cliente/alterar_dados" method="post">
     <input type="hidden" name="id" value="${cliente.id}" />
     <section class="card section mt-12">
       <h2 class="serif" style="font-size:1.25rem">Dados Pessoais</h2>
@@ -46,7 +46,7 @@
         <div><label class="lbl">CPF</label><input id="cpf" class="field field-card" type="text" value="${cliente.cpf}" disabled /></div>
         <div style="display:flex; gap:0.5rem">
           <div style="flex:1"><label class="lbl">Telefone</label><select id="tipo_telefone" name="tipo_telefone" class="field field-card"><option value="Celular" ${cliente.tipoTelefone == 'Celular'?'selected':''}>Celular</option><option value="Fixo" ${cliente.tipoTelefone == 'Fixo'?'selected':''}>Fixo</option></select></div>
-          <div style="width:60px"><label class="lbl">DDD</label><input class="field field-card" type="text" name="ddd" value="${cliente.ddd}" required maxlength="3" /></div>
+          <div style="width:70px"><label class="lbl">DDD</label><input class="field field-card" type="text" name="ddd" value="${cliente.ddd}" required maxlength="3" /></div>
           <div style="flex:2"><label class="lbl">Número</label><input id="telefone" class="field field-card" type="text" name="numero_telefone" value="${cliente.numeroTelefone}" required maxlength="10" /></div>
         </div>
         <div><label class="lbl">Data de nascimento</label><input class="field field-card" type="date" name="nascimento" value="<fmt:formatDate value='${cliente.dataNascimento}' pattern='yyyy-MM-dd' />" required /></div>
@@ -141,119 +141,122 @@
     <form id="formEnd" action="${pageContext.request.contextPath}/cliente/adicionar_endereco" method="post">
       <input type="hidden" name="cliente_id" value="${cliente.id}" />
       
-      <div class="grid grid-2" style="gap:1.25rem; margin-bottom: 1.25rem;">
+      <div class="grid grid-3" style="gap:1.25rem; margin-bottom: 1.25rem;">       
+        <div>
+          <label class="lbl">CEP *</label>
+          <input class="field field-card cep-input" type="text" name="cep" placeholder="00000-000" required maxlength="9" value="${end.cep}">
+        </div>
         <div>
           <label class="lbl">Frase de Identificação *</label>
-          <input class="field field-card" type="text" name="frase_identificacao" placeholder="Ex: Casa, Trabalho, Praia" required maxlength="100" />
+          <input class="field field-card" type="text" name="frase_identificacao" placeholder="Ex: Casa, Trabalho, Praia" required maxlength="100" value="${end.fraseIdentificacao}" />
         </div>
         <div>
           <label class="lbl">Tipo de Endereço *</label>
           <select class="field field-card" name="tipo_endereco" required>
-            <option value="Entrega">Entrega</option>
-            <option value="Cobrança">Cobrança</option>
-            <option value="Ambos" selected>Ambos</option>
+            <option value="Entrega" ${end.tipoEndereco == 'Entrega' ? 'selected' : ''}>Entrega</option>
+            <option value="Cobrança" ${end.tipoEndereco == 'Cobrança' ? 'selected' : ''}>Cobrança</option>
+            <option value="Ambos" ${empty end.tipoEndereco || end.tipoEndereco == 'Ambos' ? 'selected' : ''}>Ambos</option>
           </select>
         </div>
       </div>
+
       <div class="grid grid-3" style="gap:1.25rem">
-        <div>
-          <label class="lbl">Tipo Residência *</label>
-          <select class="field field-card" name="tipo_residencia" required>
-            <option value="" disabled selected>Selecione</option>
-            <option value="Casa">Casa</option>
-            <option value="Apartamento">Apartamento</option>
-            <option value="Sobrado">Sobrado</option>
-            <option value="Chalé">Chalé</option>
-            <option value="Outro">Outro</option>
-          </select>
-        </div>
         <div>
           <label class="lbl">Tipo Logradouro *</label>
           <select class="field field-card" name="tipo_logradouro" required>
-            <option value="" disabled selected>Selecione</option>
-            <option value="Rua">Rua</option>
-            <option value="Avenida">Avenida</option>
-            <option value="Estrada">Estrada</option>
-            <option value="Praça">Praça</option>
-            <option value="Viela">Viela</option>
-            <option value="Rodovia">Rodovia</option>
+            <option value="" disabled ${empty end.tipoLogradouro ? 'selected' : ''}>Selecione</option>
+            <option value="Rua" ${end.tipoLogradouro == 'Rua' ? 'selected' : ''}>Rua</option>
+            <option value="Avenida" ${end.tipoLogradouro == 'Avenida' ? 'selected' : ''}>Avenida</option>
+            <option value="Estrada" ${end.tipoLogradouro == 'Estrada' ? 'selected' : ''}>Estrada</option>
+            <option value="Praça" ${end.tipoLogradouro == 'Praça' ? 'selected' : ''}>Praça</option>
+            <option value="Viela" ${end.tipoLogradouro == 'Viela' ? 'selected' : ''}>Viela</option>
+            <option value="Rodovia" ${end.tipoLogradouro == 'Rodovia' ? 'selected' : ''}>Rodovia</option>
           </select>
         </div>
         <div>
-          <label class="lbl">CEP *</label>
-          <input class="field field-card cep-input" type="text" name="cep" placeholder="00000-000" required maxlength="9">
-        </div>
-      </div>
-
-      <div class="grid grid-3 mt-4" style="gap:1.25rem">
-        <div style="grid-column: span 2;">
           <label class="lbl">Logradouro *</label>
-          <input class="field field-card logradouro-input" type="text" name="logradouro" placeholder="Ex: das Palmeiras" required />
-        </div>
+          <input class="field field-card logradouro-input" type="text" name="logradouro" placeholder="Ex: das Palmeiras" required value="${end.logradouro}" />
+        </div>      
         <div>
           <label class="lbl">Número *</label>
-          <input class="field field-card numero-input" type="text" name="numero" placeholder="123" required />
+          <input class="field field-card numero-input" type="text" name="numero" placeholder="123" required value="${end.numero}" />
         </div>
       </div>
 
       <div class="grid grid-3 mt-4" style="gap:1.25rem">
         <div>
+          <label class="lbl">Tipo Residência *</label>
+          <select class="field field-card" name="tipo_residencia" required>
+            <option value="" disabled ${empty end.tipoResidencia ? 'selected' : ''}>Selecione</option>
+            <option value="Casa" ${end.tipoResidencia == 'Casa' ? 'selected' : ''}>Casa</option>
+            <option value="Apartamento" ${end.tipoResidencia == 'Apartamento' ? 'selected' : ''}>Apartamento</option>
+            <option value="Sobrado" ${end.tipoResidencia == 'Sobrado' ? 'selected' : ''}>Sobrado</option>
+            <option value="Chalé" ${end.tipoResidencia == 'Chalé' ? 'selected' : ''}>Chalé</option>
+            <option value="Outro" ${end.tipoResidencia == 'Outro' ? 'selected' : ''}>Outro</option>
+          </select>
+        </div>
+        <div>
           <label class="lbl">Complemento</label>
-          <input class="field field-card" type="text" name="complemento" placeholder="Apto, Bloco, etc." />
+          <input class="field field-card" type="text" name="complemento" placeholder="Apto, Bloco, etc." value="${end.complemento}" />
         </div>
         <div>
           <label class="lbl">Bairro *</label>
-          <input class="field field-card bairro-input" type="text" name="bairro" placeholder="Bairro" required />
-        </div>
-        <div>
-          <label class="lbl">Cidade *</label>
-          <input class="field field-card cidade-input" type="text" name="cidade" placeholder="Cidade" required />
+          <input class="field field-card bairro-input" type="text" name="bairro" placeholder="Bairro" required value="${end.bairro}" />
         </div>
       </div>
 
-      <div class="grid grid-2 mt-4" style="gap:1.25rem">
+      <div class="grid grid-3 mt-4" style="gap:1.25rem"> 
+        <div>
+          <label class="lbl">Cidade *</label>
+          <input class="field field-card cidade-input" type="text" name="cidade" placeholder="Cidade" required value="${end.cidade}" />
+        </div>
         <div>
           <label class="lbl">Estado *</label>
           <select class="field field-card estado-input" name="estado" required>
-            <option value="" disabled selected>Selecione a UF</option>
-            <option value="AC">Acre (AC)</option>
-            <option value="AL">Alagoas (AL)</option>
-            <option value="AP">Amapá (AP)</option>
-            <option value="AM">Amazonas (AM)</option>
-            <option value="BA">Bahia (BA)</option>
-            <option value="CE">Ceará (CE)</option>
-            <option value="DF">Distrito Federal (DF)</option>
-            <option value="ES">Espírito Santo (ES)</option>
-            <option value="GO">Goiás (GO)</option>
-            <option value="MA">Maranhão (MA)</option>
-            <option value="MT">Mato Grosso (MT)</option>
-            <option value="MS">Mato Grosso do Sul (MS)</option>
-            <option value="MG">Minas Gerais (MG)</option>
-            <option value="PA">Pará (PA)</option>
-            <option value="PB">Paraíba (PB)</option>
-            <option value="PR">Paraná (PR)</option>
-            <option value="PE">Pernambuco (PE)</option>
-            <option value="PI">Piauí (PI)</option>
-            <option value="RJ">Rio de Janeiro (RJ)</option>
-            <option value="RN">Rio Grande do Norte (RN)</option>
-            <option value="RS">Rio Grande do Sul (RS)</option>
-            <option value="RO">Rondônia (RO)</option>
-            <option value="RR">Roraima (RR)</option>
-            <option value="SC">Santa Catarina (SC)</option>
-            <option value="SP">São Paulo (SP)</option>
-            <option value="SE">Sergipe (SE)</option>
-            <option value="TO">Tocantins (TO)</option>
+            <option value="" disabled ${empty end.estado ? 'selected' : ''}>Selecione a UF</option>
+            <option value="AC" ${end.estado == 'AC' ? 'selected' : ''}>Acre (AC)</option>
+            <option value="AL" ${end.estado == 'AL' ? 'selected' : ''}>Alagoas (AL)</option>
+            <option value="AP" ${end.estado == 'AP' ? 'selected' : ''}>Amapá (AP)</option>
+            <option value="AM" ${end.estado == 'AM' ? 'selected' : ''}>Amazonas (AM)</option>
+            <option value="BA" ${end.estado == 'BA' ? 'selected' : ''}>Bahia (BA)</option>
+            <option value="CE" ${end.estado == 'CE' ? 'selected' : ''}>Ceará (CE)</option>
+            <option value="DF" ${end.estado == 'DF' ? 'selected' : ''}>Distrito Federal (DF)</option>
+            <option value="ES" ${end.estado == 'ES' ? 'selected' : ''}>Espírito Santo (ES)</option>
+            <option value="GO" ${end.estado == 'GO' ? 'selected' : ''}>Goiás (GO)</option>
+            <option value="MA" ${end.estado == 'MA' ? 'selected' : ''}>Maranhão (MA)</option>
+            <option value="MT" ${end.estado == 'MT' ? 'selected' : ''}>Mato Grosso (MT)</option>
+            <option value="MS" ${end.estado == 'MS' ? 'selected' : ''}>Mato Grosso do Sul (MS)</option>
+            <option value="MG" ${end.estado == 'MG' ? 'selected' : ''}>Minas Gerais (MG)</option>
+            <option value="PA" ${end.estado == 'PA' ? 'selected' : ''}>Pará (PA)</option>
+            <option value="PB" ${end.estado == 'PB' ? 'selected' : ''}>Paraíba (PB)</option>
+            <option value="PR" ${end.estado == 'PR' ? 'selected' : ''}>Paraná (PR)</option>
+            <option value="PE" ${end.estado == 'PE' ? 'selected' : ''}>Pernambuco (PE)</option>
+            <option value="PI" ${end.estado == 'PI' ? 'selected' : ''}>Piauí (PI)</option>
+            <option value="RJ" ${end.estado == 'RJ' ? 'selected' : ''}>Rio de Janeiro (RJ)</option>
+            <option value="RN" ${end.estado == 'RN' ? 'selected' : ''}>Rio Grande do Norte (RN)</option>
+            <option value="RS" ${end.estado == 'RS' ? 'selected' : ''}>Rio Grande do Sul (RS)</option>
+            <option value="RO" ${end.estado == 'RO' ? 'selected' : ''}>Rondônia (RO)</option>
+            <option value="RR" ${end.estado == 'RR' ? 'selected' : ''}>Roraima (RR)</option>
+            <option value="SC" ${end.estado == 'SC' ? 'selected' : ''}>Santa Catarina (SC)</option>
+            <option value="SP" ${end.estado == 'SP' ? 'selected' : ''}>São Paulo (SP)</option>
+            <option value="SE" ${end.estado == 'SE' ? 'selected' : ''}>Sergipe (SE)</option>
+            <option value="TO" ${end.estado == 'TO' ? 'selected' : ''}>Tocantins (TO)</option>
           </select>
         </div>
         <div>
           <label class="lbl">País *</label>
-          <input class="field field-card" type="text" name="pais" value="Brasil" required />
+          <select class="field field-card" name="pais" required>
+            <option value="Brasil" ${end.pais == 'Brasil' || empty end.pais ? 'selected' : ''}>Brasil</option>
+            <option value="Paraguai" ${end.pais == 'Paraguai' ? 'selected' : ''}>Paraguai</option>
+            <option value="Argentina" ${end.pais == 'Argentina' ? 'selected' : ''}>Argentina</option>
+          </select>
         </div>
       </div>
+
       <div class="grid mt-4" style="gap:1.25rem">
         <div>
           <label class="lbl">Observações</label>
-          <input class="field field-card" type="text" name="observacoes" placeholder="Informações adicionais para entrega" />
+          <input class="field field-card" type="text" name="observacoes" placeholder="Informações adicionais para entrega" value="${end.observacoes}" />
         </div>
       </div>
 
@@ -408,17 +411,7 @@ $(document).ready(function() {
       }
   });
 
-  $(document).on('click', '.toggle-password', function() {
-      var input = $(this).siblings('input');
-      if (input.attr('type') === 'password') {
-          input.attr('type', 'text');
-          $(this).removeClass('fa-eye').addClass('fa-eye-slash');
-      } else {
-          input.attr('type', 'password');
-          $(this).removeClass('fa-eye-slash').addClass('fa-eye');
-      }
   });
-});
 </script>
 </body>
 </html>

@@ -101,7 +101,10 @@ public class ClienteDAO implements IDAO {
                 e1.printStackTrace();
             }
             e.printStackTrace();
-            throw new RuntimeException("Erro ao salvar cliente", e);
+            if (e.getMessage() != null && e.getMessage().contains("Duplicate entry")) {
+                throw new RuntimeException("Já existe um cadastro com este E-mail ou CPF no sistema.");
+            }
+            throw new RuntimeException("Erro no banco de dados ao salvar cliente: " + e.getMessage(), e);
         } finally {
             try {
                 if (pst != null) pst.close();
@@ -161,6 +164,28 @@ public class ClienteDAO implements IDAO {
         }
     }
 
+        public void alterarPeloAdmin(Cliente c) {
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement(
+                "UPDATE clientes SET nome=?, email=?, cpf=?, tipo_telefone=?, ddd=?, numero_telefone=?, data_nascimento=?, genero=?, ativo=?, ranking=? WHERE id=?"
+             )) {
+            pst.setString(1, c.getNome());
+            pst.setString(2, c.getEmail());
+            pst.setString(3, c.getCpf());
+            pst.setString(4, c.getTipoTelefone());
+            pst.setString(5, c.getDdd());
+            pst.setString(6, c.getNumeroTelefone());
+            pst.setDate(7, new java.sql.Date(c.getDataNascimento().getTime()));
+            pst.setString(8, c.getGenero());
+            pst.setBoolean(9, c.getAtivo());
+            pst.setInt(10, c.getRanking());
+            pst.setInt(11, c.getId());
+            pst.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao alterar dados do cliente pelo admin", e);
+        }
+    }
+
     @Override
     public void excluir(EntidadeDominio entidade) {
         Cliente cliente = (Cliente) entidade;
@@ -181,7 +206,7 @@ public class ClienteDAO implements IDAO {
         StringBuilder sql = new StringBuilder("SELECT * FROM clientes WHERE 1=1");
         
         if (filtro.getNome() != null && !filtro.getNome().trim().isEmpty()) {
-            sql.append(" AND (nome ILIKE ? OR email ILIKE ? OR cpf ILIKE ?)");
+            sql.append(" AND (nome LIKE ? OR email LIKE ? OR cpf LIKE ?)");
         }
         if (filtro.getRanking() != null) {
             sql.append(" AND ranking = ?");

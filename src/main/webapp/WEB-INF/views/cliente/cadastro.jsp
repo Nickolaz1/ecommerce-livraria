@@ -62,7 +62,7 @@
                 <option value="Fixo" ${clienteRetorno.tipoTelefone == 'Fixo' ? 'selected' : ''}>Fixo</option>
               </select>
             </div>
-            <div style="width: 60px;">
+            <div style="width: 70px;">
               <label class="lbl">DDD *</label>
               <input class="field field-card" type="text" name="ddd" placeholder="DDD" required maxlength="3" value="${clienteRetorno.ddd}" />
             </div>
@@ -118,10 +118,14 @@
             <div style="text-align: right; margin-bottom: 15px;"><a class="btn-remove-endereco" style="color: #a93226; text-decoration: underline; cursor: pointer; font-size: 0.9rem; display: ${status.first && !hasEnds ? 'none' : 'inline'};">Remover endereço</a></div>
             
             <c:if test="${status.first}">
-              <span class="badge-principal" style="color: #f59e0b; font-weight: 700; display: none; margin-bottom: 10px;">⭐ Principal</span>
+              <span class="badge-principal" style="color: #f59e0b; font-weight: 700; display: none; margin-bottom: 10px; font-size: smaller;">⭐ Principal</span>
             </c:if>
 
-            <div class="grid grid-2" style="gap:1.25rem; margin-bottom: 1.25rem;">
+            <div class="grid grid-3" style="gap:1.25rem; margin-bottom: 1.25rem;">       
+              <div>
+                <label class="lbl">CEP *</label>
+                <input class="field field-card cep-input" type="text" name="cep" placeholder="00000-000" required maxlength="9" value="${end.cep}">
+              </div>
               <div>
                 <label class="lbl">Frase de Identificação *</label>
                 <input class="field field-card" type="text" name="frase_identificacao" placeholder="Ex: Casa, Trabalho, Praia" required maxlength="100" value="${end.fraseIdentificacao}" />
@@ -135,18 +139,8 @@
                 </select>
               </div>
             </div>
+
             <div class="grid grid-3" style="gap:1.25rem">
-              <div>
-                <label class="lbl">Tipo Residência *</label>
-                <select class="field field-card" name="tipo_residencia" required>
-                  <option value="" disabled ${empty end.tipoResidencia ? 'selected' : ''}>Selecione</option>
-                  <option value="Casa" ${end.tipoResidencia == 'Casa' ? 'selected' : ''}>Casa</option>
-                  <option value="Apartamento" ${end.tipoResidencia == 'Apartamento' ? 'selected' : ''}>Apartamento</option>
-                  <option value="Sobrado" ${end.tipoResidencia == 'Sobrado' ? 'selected' : ''}>Sobrado</option>
-                  <option value="Chalé" ${end.tipoResidencia == 'Chalé' ? 'selected' : ''}>Chalé</option>
-                  <option value="Outro" ${end.tipoResidencia == 'Outro' ? 'selected' : ''}>Outro</option>
-                </select>
-              </div>
               <div>
                 <label class="lbl">Tipo Logradouro *</label>
                 <select class="field field-card" name="tipo_logradouro" required>
@@ -160,16 +154,9 @@
                 </select>
               </div>
               <div>
-                <label class="lbl">CEP *</label>
-                <input class="field field-card cep-input" type="text" name="cep" placeholder="00000-000" required maxlength="9" value="${end.cep}">
-              </div>
-            </div>
-
-            <div class="grid grid-3 mt-4" style="gap:1.25rem">
-              <div style="grid-column: span 2;">
                 <label class="lbl">Logradouro *</label>
                 <input class="field field-card logradouro-input" type="text" name="logradouro" placeholder="Ex: das Palmeiras" required value="${end.logradouro}" />
-              </div>
+              </div>      
               <div>
                 <label class="lbl">Número *</label>
                 <input class="field field-card numero-input" type="text" name="numero" placeholder="123" required value="${end.numero}" />
@@ -178,6 +165,17 @@
 
             <div class="grid grid-3 mt-4" style="gap:1.25rem">
               <div>
+                <label class="lbl">Tipo Residência *</label>
+                <select class="field field-card" name="tipo_residencia" required>
+                  <option value="" disabled ${empty end.tipoResidencia ? 'selected' : ''}>Selecione</option>
+                  <option value="Casa" ${end.tipoResidencia == 'Casa' ? 'selected' : ''}>Casa</option>
+                  <option value="Apartamento" ${end.tipoResidencia == 'Apartamento' ? 'selected' : ''}>Apartamento</option>
+                  <option value="Sobrado" ${end.tipoResidencia == 'Sobrado' ? 'selected' : ''}>Sobrado</option>
+                  <option value="Chalé" ${end.tipoResidencia == 'Chalé' ? 'selected' : ''}>Chalé</option>
+                  <option value="Outro" ${end.tipoResidencia == 'Outro' ? 'selected' : ''}>Outro</option>
+                </select>
+              </div>
+              <div>
                 <label class="lbl">Complemento</label>
                 <input class="field field-card" type="text" name="complemento" placeholder="Apto, Bloco, etc." value="${end.complemento}" />
               </div>
@@ -185,13 +183,13 @@
                 <label class="lbl">Bairro *</label>
                 <input class="field field-card bairro-input" type="text" name="bairro" placeholder="Bairro" required value="${end.bairro}" />
               </div>
+            </div>
+
+            <div class="grid grid-3 mt-4" style="gap:1.25rem"> 
               <div>
                 <label class="lbl">Cidade *</label>
                 <input class="field field-card cidade-input" type="text" name="cidade" placeholder="Cidade" required value="${end.cidade}" />
               </div>
-            </div>
-
-            <div class="grid grid-2 mt-4" style="gap:1.25rem">
               <div>
                 <label class="lbl">Estado *</label>
                 <select class="field field-card estado-input" name="estado" required>
@@ -227,15 +225,21 @@
               </div>
               <div>
                 <label class="lbl">País *</label>
-                <input class="field field-card" type="text" name="pais" value="${not empty end.pais ? end.pais : 'Brasil'}" required />
+                <select class="field field-card" name="pais" required>
+                  <option value="Brasil" ${end.pais == 'Brasil' || empty end.pais ? 'selected' : ''}>Brasil</option>
+                  <option value="Paraguai" ${end.pais == 'Paraguai' ? 'selected' : ''}>Paraguai</option>
+                  <option value="Argentina" ${end.pais == 'Argentina' ? 'selected' : ''}>Argentina</option>
+                </select>
               </div>
             </div>
+
             <div class="grid mt-4" style="gap:1.25rem">
               <div>
                 <label class="lbl">Observações</label>
                 <input class="field field-card" type="text" name="observacoes" placeholder="Informações adicionais para entrega" value="${end.observacoes}" />
               </div>
             </div>
+
           </div>
         </c:forEach>
       </div>
@@ -261,7 +265,7 @@
               <a class="btn-remove-cartao" style="color: #a93226; text-decoration: underline; cursor: pointer; font-size: 0.9rem; display: ${status.first && !hasCartoes ? 'none' : 'inline'};">Remover cartão</a>
             </div>
             <c:if test="${status.first}">
-              <span class="badge-principal" style="color: #f59e0b; font-weight: 700; display: none; margin-bottom: 10px;">⭐ Principal</span>
+              <span class="badge-principal" style="color: #f59e0b; font-weight: 700; display: none; margin-bottom: 10px; font-size: smaller;">⭐ Principal</span>
             </c:if>
             <div class="grid grid-2" style="gap:1.25rem">
               <div>
@@ -450,17 +454,7 @@ $(document).ready(function() {
       updateBadges();
   });
 
-  $(document).on('click', '.toggle-password', function() {
-      var input = $(this).siblings('input');
-      if (input.attr('type') === 'password') {
-          input.attr('type', 'text');
-          $(this).removeClass('fa-eye').addClass('fa-eye-slash');
-      } else {
-          input.attr('type', 'password');
-          $(this).removeClass('fa-eye-slash').addClass('fa-eye');
-      }
-  });
-
+  
   function updateBadges() {
       if ($('.endereco-item').length > 1) {
           $('.endereco-item:first').find('.badge-principal').css('display', 'block');

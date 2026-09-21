@@ -154,3 +154,79 @@ $(function () {
     $input.val("");
   });
 });
+
+$(function () {
+  // Mascaras e ViaCEP (Adicionados Globalmente)
+  $(document).on('input', '.cep-input', function(e) {
+      let v = e.target.value.replace(/\D/g, "");
+      v = v.replace(/^(\d{5})(\d)/, "$1-$2");
+      e.target.value = v;
+  });
+
+  $(document).on('input', '.cartao-numero', function(e) {
+      let v = e.target.value.replace(/\D/g, "");
+      v = v.replace(/(\d{4})(?=\d)/g, "$1 ");
+      e.target.value = v;
+  });
+
+  $(document).on('input', '.cartao-validade', function(e) {
+      let v = e.target.value.replace(/\D/g, "");
+      v = v.replace(/^(\d{2})(\d)/, "$1/$2");
+      e.target.value = v;
+  });
+
+  $(document).on('blur', '.cep-input', function() {
+      var $form = $(this).closest('form');
+      var cep = $(this).val().replace(/\D/g, '');
+      if (cep.length === 8) {
+          $.getJSON("https://viacep.com.br/ws/" + cep + "/json/?callback=?", function(dados) {
+              if (!("erro" in dados)) {
+                  var logradouroCompleto = dados.logradouro || "";
+                  var tipoEncontrado = "";
+                  var nomeLogradouro = logradouroCompleto;
+
+                  var primeiraPalavra = logradouroCompleto.split(" ")[0];
+                  if (primeiraPalavra) {
+                      $form.find("select[name='tipo_logradouro'] option").each(function() {
+                          if (this.value && primeiraPalavra.toLowerCase() === this.value.toLowerCase()) {
+                              tipoEncontrado = this.value;
+                              nomeLogradouro = logradouroCompleto.substring(primeiraPalavra.length).trim();
+                              return false;
+                          }
+                      });
+                  }
+
+                  if (tipoEncontrado) {
+                      $form.find("select[name='tipo_logradouro']").val(tipoEncontrado);
+                  }
+
+                  $form.find(".logradouro-input").val(nomeLogradouro);
+                  $form.find(".bairro-input").val(dados.bairro);
+                  $form.find(".cidade-input").val(dados.localidade);
+                  $form.find(".estado-input").val(dados.uf);
+                  $form.find(".numero-input").focus();
+              }
+          });
+      }
+  });
+
+  $(document).on('click', '.toggle-password', function() {
+      var input = $(this).siblings('input');
+      if (input.attr('type') === 'password') {
+          input.attr('type', 'text');
+          $(this).removeClass('fa-eye').addClass('fa-eye-slash');
+      } else {
+          input.attr('type', 'password');
+          $(this).removeClass('fa-eye-slash').addClass('fa-eye');
+      }
+  });
+});
+
+$(function () {
+  // Fechar modais ao clicar fora (no backdrop)
+  $(window).on("click", function(event) {
+      if ($(event.target).hasClass("modal")) {
+          $(event.target).hide();
+      }
+  });
+});
