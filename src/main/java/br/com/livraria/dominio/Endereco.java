@@ -1,9 +1,9 @@
 package br.com.livraria.dominio;
 
 public class Endereco extends EntidadeDominio {
-    private String fraseIdentificacao; // Nome/Frase curta (ex: "Casa da Praia")
-    private String tipoResidencia; // Casa, Apartamento, etc
-    private String tipoLogradouro; // Rua, Av., etc
+    private String fraseIdentificacao;
+    private String tipoResidencia;
+    private String tipoLogradouro;
     private String logradouro;
     private String numero;
     private String complemento;
@@ -13,10 +13,9 @@ public class Endereco extends EntidadeDominio {
     private String estado;
     private String pais = "Brasil";
     private String observacoes;
-    private String tipoEndereco; // Entrega, Cobrança, Residencial
+    private String tipoEndereco;
     private Boolean preferencial = false;
 
-    // Getters and Setters
     public String getFraseIdentificacao() { return fraseIdentificacao; }
     public void setFraseIdentificacao(String fraseIdentificacao) { this.fraseIdentificacao = fraseIdentificacao; }
 

@@ -223,7 +223,7 @@ $(function () {
 });
 
 $(function () {
-  // Fechar modais ao clicar fora (no backdrop)
+  // Fechar modais ao clicar fora
   $(window).on("click", function(event) {
       if ($(event.target).hasClass("modal")) {
           $(event.target).hide();
@@ -232,8 +232,7 @@ $(function () {
 });
 
 $(function() {
-
-  // Mascara Global para CPF Edit
+  // Mascara Global para CPF
   $(document).on('input', '#cpfEdit', function(e) {
       let v = e.target.value.replace(/\D/g, "");
       if (v.length > 11) v = v.substring(0, 11);
@@ -243,7 +242,7 @@ $(function() {
       e.target.value = v;
   });
 
-  // Mascara Global para Telefone Edit
+  // Mascara Global para Telefone
   function formatPhoneEditGlobal() {
       let tipo = $('#tipo_telefoneEdit').val();
       let input = $('#telefoneEdit');
@@ -263,7 +262,6 @@ $(function() {
   $(document).on('input', '#telefoneEdit', formatPhoneEditGlobal);
   $(document).on('change', '#tipo_telefoneEdit', formatPhoneEditGlobal);
   
-  // Apply phone format immediately if it's already on the screen
   $(function() {
       if($('#telefoneEdit').length) {
           formatPhoneEditGlobal();

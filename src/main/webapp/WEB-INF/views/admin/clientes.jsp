@@ -42,7 +42,15 @@
   <section class="table-wrap section">
     <table>
       <thead>
-        <tr><th>Cliente</th><th>E-mail</th><th>CPF</th><th>Ranking</th><th>Pedidos</th><th>Total gasto</th><th>Ações</th></tr>
+        <tr>
+          <th>Cliente</th>
+          <th>E-mail</th>
+          <th>CPF</th>
+          <th>Ranking</th>
+          <th>Pedidos</th>
+          <th>Total gasto</th>
+          <th>Ações</th>
+        </tr>
       </thead>
       <tbody>
         <c:forEach var="cliente" items="${clientes}">
@@ -84,87 +92,86 @@
   </section>
 
   <c:if test="${not empty clienteSelecionado}">
-  <section class="card section mt-8">
-    <div class="between" style="border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.5rem;">
-      <h2 class="serif" style="font-size:1.5rem; color: var(--foreground);">Cadastro selecionado &mdash; ${clienteSelecionado.nome}</h2>
-      <button class="btn" onclick="$('#modalHistorico').css('display','flex')">
-        <i class="fa-solid fa-clock-rotate-left"></i> Ver Histórico
-      </button>
-    </div>
-    
-    <div class="grid grid-3" style="gap:1.5rem">
+    <section class="card section mt-8">
+      <div class="between" style="border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+        <h2 class="serif" style="font-size:1.5rem; color: var(--foreground);">Cadastro selecionado &mdash; ${clienteSelecionado.nome}</h2>
+        <button class="btn" onclick="$('#modalHistorico').css('display','flex')">
+          <i class="fa-solid fa-clock-rotate-left"></i> Ver Histórico
+        </button>
+      </div>
       
-      <!-- Box 1: Dados Pessoais -->
-      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
-          <i class="fa-solid fa-user" style="color: #64748b; font-size: 1.1rem;"></i>
-          <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Dados Pessoais</p>
-        </div>
-        <p class="small" style="font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; color: #334155;">${clienteSelecionado.nome}</p>
-        <p class="small muted mt-1"><i class="fa-solid fa-id-card" style="width:20px; text-align:center;"></i> ${clienteSelecionado.cpfFormatado}</p>
-        <p class="small muted mt-1"><i class="fa-solid fa-envelope" style="width:20px; text-align:center;"></i> ${clienteSelecionado.email}</p>
-        <p class="small muted mt-1"><i class="fa-solid fa-cake-candles" style="width:20px; text-align:center;"></i> ${clienteSelecionado.genero} &mdash; <fmt:formatDate value="${clienteSelecionado.dataNascimento}" pattern="dd/MM/yyyy"/></p>
-        <p class="small muted mt-1"><i class="fa-solid fa-phone" style="width:20px; text-align:center;"></i> (${clienteSelecionado.ddd}) ${clienteSelecionado.numeroTelefone} <span style="font-size: 0.8em; opacity: 0.7;">(${clienteSelecionado.tipoTelefone})</span></p>
-      </div>
-
-      <!-- Box 2: Endereços -->
-      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
-          <i class="fa-solid fa-map-location-dot" style="color: #64748b; font-size: 1.1rem;"></i>
-          <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Endereços</p>
-        </div>
+      <div class="grid grid-3" style="gap:1.5rem">
         
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <c:forEach var="end" items="${clienteSelecionado.enderecos}">
-              <div style="padding-left: 10px; border-left: 3px solid ${end.preferencial ? '#f59e0b' : '#cbd5e1'};">
-                 <p class="small" style="font-weight: 600; color: ${end.preferencial ? '#f59e0b' : '#475569'};">
-                    ${end.tipoEndereco} ${end.preferencial ? ' <i class="fa-solid fa-star" title="Preferencial"></i>' : ''}
-                 </p>
-                 <p class="small muted mt-1">${end.logradouro}, ${end.numero}
-                   <c:if test="${not empty end.complemento}">
-                     - ${end.complemento}
-                   </c:if>
-                 </p>
-                 <p class="small muted">${end.bairro}, ${end.cidade} - ${end.estado}</p>
-                 <p class="small muted">CEP: ${end.cep}</p>
-              </div>
-            </c:forEach>
-            <c:if test="${empty clienteSelecionado.enderecos}">
-              <p class="small muted" style="font-style: italic;">Nenhum endereço cadastrado</p>
-            </c:if>
+        <!-- Box 1: Dados Pessoais -->
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+            <i class="fa-solid fa-user" style="color: #64748b; font-size: 1.1rem;"></i>
+            <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Dados Pessoais</p>
+          </div>
+          <p class="small" style="font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; color: #334155;">${clienteSelecionado.nome}</p>
+          <p class="small muted mt-1"><i class="fa-solid fa-id-card" style="width:20px; text-align:center;"></i> ${clienteSelecionado.cpfFormatado}</p>
+          <p class="small muted mt-1"><i class="fa-solid fa-envelope" style="width:20px; text-align:center;"></i> ${clienteSelecionado.email}</p>
+          <p class="small muted mt-1"><i class="fa-solid fa-cake-candles" style="width:20px; text-align:center;"></i> ${clienteSelecionado.genero} &mdash; <fmt:formatDate value="${clienteSelecionado.dataNascimento}" pattern="dd/MM/yyyy"/></p>
+          <p class="small muted mt-1"><i class="fa-solid fa-phone" style="width:20px; text-align:center;"></i> (${clienteSelecionado.ddd}) ${clienteSelecionado.numeroTelefone} <span style="font-size: 0.8em; opacity: 0.7;">(${clienteSelecionado.tipoTelefone})</span></p>
         </div>
-      </div>
 
-      <!-- Box 3: Cartões -->
-      <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
-          <i class="fa-solid fa-credit-card" style="color: #64748b; font-size: 1.1rem;"></i>
-          <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Cartões</p>
+        <!-- Box 2: Endereços -->
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+            <i class="fa-solid fa-map-location-dot" style="color: #64748b; font-size: 1.1rem;"></i>
+            <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Endereços</p>
+          </div>
+          
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <c:forEach var="end" items="${clienteSelecionado.enderecos}">
+                <div style="padding-left: 10px; border-left: 3px solid ${end.preferencial ? '#f59e0b' : '#cbd5e1'};">
+                  <p class="small" style="font-weight: 600; color: ${end.preferencial ? '#f59e0b' : '#475569'};">
+                      ${end.tipoEndereco} ${end.preferencial ? ' <i class="fa-solid fa-star" title="Preferencial"></i>' : ''}
+                  </p>
+                  <p class="small muted mt-1">${end.logradouro}, ${end.numero}
+                    <c:if test="${not empty end.complemento}">
+                      - ${end.complemento}
+                    </c:if>
+                  </p>
+                  <p class="small muted">${end.bairro}, ${end.cidade} - ${end.estado}</p>
+                  <p class="small muted">CEP: ${end.cep}</p>
+                </div>
+              </c:forEach>
+              <c:if test="${empty clienteSelecionado.enderecos}">
+                <p class="small muted" style="font-style: italic;">Nenhum endereço cadastrado</p>
+              </c:if>
+          </div>
         </div>
-        
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <c:forEach var="car" items="${clienteSelecionado.cartoes}">
-              <div style="padding-left: 10px; border-left: 3px solid ${car.preferencial ? '#f59e0b' : '#cbd5e1'};">
-                 <p class="small" style="font-weight: 600; color: ${car.preferencial ? '#f59e0b' : '#475569'};">
-                    <i class="fa-regular fa-credit-card" style="margin-right: 4px;"></i> ${car.bandeira.nome} ${car.preferencial ? ' <i class="fa-solid fa-star" title="Preferencial"></i>' : ''}
-                 </p>
-                 <p class="small muted mt-1">Terminado em <strong>${car.numero.substring(car.numero.length() - 4)}</strong></p>
-                 <p class="small muted">Validade: ${car.validade}</p>
-                 <p class="small muted" style="text-transform: uppercase;">${car.nomeImpresso}</p>
-              </div>
-            </c:forEach>
-            <c:if test="${empty clienteSelecionado.cartoes}">
-              <p class="small muted" style="font-style: italic;">Nenhum cartão cadastrado</p>
-            </c:if>
-        </div>
-      </div>
 
-    </div>
-  </section>
-</c:if>
+        <!-- Box 3: Cartões -->
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+            <i class="fa-solid fa-credit-card" style="color: #64748b; font-size: 1.1rem;"></i>
+            <p class="lbl" style="text-transform:uppercase; letter-spacing:.12em; margin:0; font-weight: 700; color: #475569;">Cartões</p>
+          </div>
+          
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <c:forEach var="car" items="${clienteSelecionado.cartoes}">
+                <div style="padding-left: 10px; border-left: 3px solid ${car.preferencial ? '#f59e0b' : '#cbd5e1'};">
+                  <p class="small" style="font-weight: 600; color: ${car.preferencial ? '#f59e0b' : '#475569'};">
+                      <i class="fa-regular fa-credit-card" style="margin-right: 4px;"></i> ${car.bandeira.nome} ${car.preferencial ? ' <i class="fa-solid fa-star" title="Preferencial"></i>' : ''}
+                  </p>
+                  <p class="small muted mt-1">Terminado em <strong>${car.numero.substring(car.numero.length() - 4)}</strong></p>
+                  <p class="small muted">Validade: ${car.validade}</p>
+                  <p class="small muted" style="text-transform: uppercase;">${car.nomeImpresso}</p>
+                </div>
+              </c:forEach>
+              <c:if test="${empty clienteSelecionado.cartoes}">
+                <p class="small muted" style="font-style: italic;">Nenhum cartão cadastrado</p>
+              </c:if>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </c:if>
 </main>
 
-<!-- Modal Histórico -->
 <div id="modalHistorico" class="modal">
   <div class="modal-content" style="max-width: 800px;">
     <div class="between">
@@ -183,7 +190,6 @@
                 </tr>
             </thead>
             <tbody>
-                <!-- Mock Data -->
                 <tr style="border-bottom: 1px solid #ddd;">
                     <td style="padding: 10px;">10/08/2026</td>
                     <td style="padding: 10px;">100234</td>
@@ -202,145 +208,143 @@
   </div>
 </div>
 
-<!-- Modal Editar Cliente -->
 <c:if test="${not empty clienteEditando}">
-<div id="modalEditar" class="modal" style="display:flex;">
-  <div class="modal-content" style="max-width: 800px;">
-    <h3>Editar Cliente #${clienteEditando.id}</h3>
-    <c:if test="${param.erro == 'true'}">
-      <div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
-          <strong>Erro na operação:</strong> ${param.msg}
-      </div>
-    </c:if>
-    <form action="${pageContext.request.contextPath}/admin/clientes/alterar" method="post" class="mt-4">
-      <input type="hidden" name="id" value="${clienteEditando.id}" />
+  <div id="modalEditar" class="modal" style="display:flex;">
+    <div class="modal-content" style="max-width: 800px;">
+      <h3>Editar Cliente #${clienteEditando.id}</h3>
+      <c:if test="${param.erro == 'true'}">
+        <div style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+            <strong>Erro na operação:</strong> ${param.msg}
+        </div>
+      </c:if>
+      <form action="${pageContext.request.contextPath}/admin/clientes/alterar" method="post" class="mt-4">
+        <input type="hidden" name="id" value="${clienteEditando.id}" />
 
-      <div class="grid grid-2" style="gap:1rem">
-        <div>
-          <label class="lbl">Status da Conta</label>
-          <select name="ativo" class="field field-card">
-            <option value="true" ${clienteEditando.ativo ? 'selected' : ''}>Ativa</option>
-            <option value="false" ${!clienteEditando.ativo ? 'selected' : ''}>Inativa (Bloqueada)</option>
-          </select>
-        </div>
-        <div>
-          <label class="lbl">Nível de Ranking</label>
-          <select name="ranking" class="field field-card">
-            <option value="0" ${clienteEditando.ranking == 0 ? 'selected' : ''}>Novo (0)</option>
-            <option value="1" ${clienteEditando.ranking == 1 ? 'selected' : ''}>Bronze (1)</option>
-            <option value="2" ${clienteEditando.ranking == 2 ? 'selected' : ''}>Prata (2)</option>
-            <option value="3" ${clienteEditando.ranking == 3 ? 'selected' : ''}>Ouro (3)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid grid-2 mt-4" style="gap:1rem">
-        <div style="grid-column: span 2">
-          <label class="lbl">Nome Completo</label>
-          <input class="field field-card" type="text" name="nome" value="${clienteEditando.nome}" required />
-        </div>
-        <div>
-          <label class="lbl">E-mail</label>
-          <input class="field field-card" type="email" name="email" value="${clienteEditando.email}" required />
-        </div>
-        <div>
-          <label class="lbl">CPF</label>
-          <input class="field field-card" type="text" id="cpfEdit" name="cpf" value="${clienteEditando.cpfFormatado}" required maxlength="14" />
-        </div>
-        <div>
-          <label class="lbl">Data de nascimento</label>
-          <input class="field field-card" type="date" name="nascimento" value="<fmt:formatDate value='${clienteEditando.dataNascimento}' pattern='yyyy-MM-dd' />" required />
-        </div>
-        <div>
-          <label class="lbl">Gênero</label>
-          <select class="field field-card" name="genero">
-            <option value="Feminino" ${clienteEditando.genero == 'Feminino' ? 'selected' : ''}>Feminino</option>
-            <option value="Masculino" ${clienteEditando.genero == 'Masculino' ? 'selected' : ''}>Masculino</option>
-            <option value="Nao Informar" ${clienteEditando.genero == 'Nao Informar' ? 'selected' : ''}>Prefiro não informar</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="mt-4" style="display: flex; gap: 10px;">
-        <select class="field field-card" id="tipo_telefoneEdit" name="tipo_telefone" required style="width: 30%;">
-          <option value="Celular" ${clienteEditando.tipoTelefone == 'Celular' ? 'selected' : ''}>Celular</option>
-          <option value="Fixo" ${clienteEditando.tipoTelefone == 'Fixo' ? 'selected' : ''}>Fixo</option>
-        </select>
-        <input class="field field-card" type="text" name="ddd" required maxlength="3" style="width: 20%;" value="${clienteEditando.ddd}" />
-        <input class="field field-card" type="tel" id="telefoneEdit" name="numero_telefone" required style="flex: 1;" value="${clienteEditando.numeroTelefone}" />
-      </div>
-
-      <div class="mt-6 row gap-3" style="justify-content:flex-end">
-        <a href="${pageContext.request.contextPath}/admin/clientes?clienteId=${param.clienteId}&busca=${param.busca}&ranking=${param.ranking}" class="btn">Cancelar</a>
-        <button type="button" class="btn btn-warning" onclick="$('#modalSenhaAdmin').css('display','flex')">Alterar Senha</button>
-        <button type="submit" class="btn btn-leaf">Salvar Modificações</button>
-      </div>
-    </form>
-
-    <!-- Endereços (Admin) -->
-    <section class="card section mt-8" style="background: #f9fafb;">
-      <div class="between">
-        <h2 class="serif" style="font-size:1.25rem">Endereços Registrados</h2>
-        <span class="small link-leaf" style="cursor:pointer" onclick="$('#modalEndereco').css('display','flex'); $('#formEnd')[0].reset(); $('#formEnd').attr('action','${pageContext.request.contextPath}/cliente/adicionar_endereco'); $('#formEnd').append('<input type=\'hidden\' name=\'origin\' value=\'admin\' />'); $('#formEnd_cid').val('${clienteEditando.id}');">Novo Endereço</span>
-      </div>
-      <div class="grid grid-2 mt-6">
-        <c:forEach var="end" items="${clienteEditando.enderecos}">
-          <div class="panel" style="background:#fff">
-            <div class="between start">
-              <p class="small" style="font-weight:500">${end.fraseIdentificacao}</p>
-              <span class="status-badge" style="background:#eee">${end.tipoEndereco}</span>
-            </div>
-            <p class="small muted mt-2">${end.tipoLogradouro} ${end.logradouro}, ${end.numero} ${end.complemento}<br />${end.bairro}, ${end.cidade}/${end.estado} — ${end.cep}</p>
-            <div class="row gap-3 mt-4 small">
-              <c:choose>
-                <c:when test="${end.preferencial}">
-                  <span style="color: #f59e0b; font-weight: 700;">⭐ Principal</span>
-                </c:when>
-                <c:otherwise>
-                  <a href="${pageContext.request.contextPath}/cliente/tornar_principal_endereco?id=${end.id}&cid=${clienteEditando.id}&origin=admin" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Tornar Principal</a>
-                </c:otherwise>
-              </c:choose>
-              <span class="muted" style="cursor:pointer" onclick="window.location.href='${pageContext.request.contextPath}/cliente/excluir_endereco?id=${end.id}&cid=${clienteEditando.id}&origin=admin'">Excluir</span>
-            </div>
+        <div class="grid grid-2" style="gap:1rem">
+          <div>
+            <label class="lbl">Status da Conta</label>
+            <select name="ativo" class="field field-card">
+              <option value="true" ${clienteEditando.ativo ? 'selected' : ''}>Ativa</option>
+              <option value="false" ${!clienteEditando.ativo ? 'selected' : ''}>Inativa (Bloqueada)</option>
+            </select>
           </div>
-        </c:forEach>
-      </div>
-    </section>
-
-    <!-- Cartões (Admin) -->
-    <section class="card section mt-6" style="background: #f9fafb;">
-      <div class="between">
-        <h2 class="serif" style="font-size:1.25rem">Cartões Registrados</h2>
-        <span class="small link-leaf" style="cursor:pointer" onclick="$('#modalCartao').css('display','flex'); $('#formCar').append('<input type=\'hidden\' name=\'origin\' value=\'admin\' />'); $('#formCar_cid').val('${clienteEditando.id}');">Novo Cartão</span>
-      </div>
-      <div class="grid grid-2 mt-6">
-        <c:forEach var="car" items="${clienteEditando.cartoes}">
-          <div class="panel between" style="background:#fff; flex-wrap: wrap; gap: 15px;">
-            <div class="row gap-3" style="flex-wrap: wrap; flex: 1;">
-              <div class="brandbox" style="white-space: nowrap; padding: 0 15px; text-align: center;">${car.bandeira.nome}</div>
-              <div style="min-width: 120px;"><p class="small" style="font-weight:500;">Final **** ${car.numero.substring(car.numero.length() - 4)}</p><p class="xsmall muted">Expira em ${car.validade}</p></div>
-            </div>
-            <div class="row gap-3 small" style="align-items: center">
-              <c:choose>
-                <c:when test="${car.preferencial}">
-                  <span style="color: #f59e0b; font-weight: 700;">⭐ Principal</span>
-                </c:when>
-                <c:otherwise>
-                  <a href="${pageContext.request.contextPath}/cliente/tornar_principal_cartao?id=${car.id}&cid=${clienteEditando.id}&origin=admin" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Tornar Principal</a>
-                </c:otherwise>
-              </c:choose>
-              <span class="muted" style="cursor:pointer" onclick="window.location.href='${pageContext.request.contextPath}/cliente/excluir_cartao?id=${car.id}&cid=${clienteEditando.id}&origin=admin'">Excluir</span>
-            </div>
+          <div>
+            <label class="lbl">Nível de Ranking</label>
+            <select name="ranking" class="field field-card">
+              <option value="0" ${clienteEditando.ranking == 0 ? 'selected' : ''}>Novo (0)</option>
+              <option value="1" ${clienteEditando.ranking == 1 ? 'selected' : ''}>Bronze (1)</option>
+              <option value="2" ${clienteEditando.ranking == 2 ? 'selected' : ''}>Prata (2)</option>
+              <option value="3" ${clienteEditando.ranking == 3 ? 'selected' : ''}>Ouro (3)</option>
+            </select>
           </div>
-        </c:forEach>
-      </div>
-    </section>
+        </div>
 
+        <div class="grid grid-2 mt-4" style="gap:1rem">
+          <div style="grid-column: span 2">
+            <label class="lbl">Nome Completo</label>
+            <input class="field field-card" type="text" name="nome" value="${clienteEditando.nome}" required />
+          </div>
+          <div>
+            <label class="lbl">E-mail</label>
+            <input class="field field-card" type="email" name="email" value="${clienteEditando.email}" required />
+          </div>
+          <div>
+            <label class="lbl">CPF</label>
+            <input class="field field-card" type="text" id="cpfEdit" name="cpf" value="${clienteEditando.cpfFormatado}" required maxlength="14" />
+          </div>
+          <div>
+            <label class="lbl">Data de nascimento</label>
+            <input class="field field-card" type="date" name="nascimento" value="<fmt:formatDate value='${clienteEditando.dataNascimento}' pattern='yyyy-MM-dd' />" required />
+          </div>
+          <div>
+            <label class="lbl">Gênero</label>
+            <select class="field field-card" name="genero">
+              <option value="Feminino" ${clienteEditando.genero == 'Feminino' ? 'selected' : ''}>Feminino</option>
+              <option value="Masculino" ${clienteEditando.genero == 'Masculino' ? 'selected' : ''}>Masculino</option>
+              <option value="Nao Informar" ${clienteEditando.genero == 'Nao Informar' ? 'selected' : ''}>Prefiro não informar</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4" style="display: flex; gap: 10px;">
+          <select class="field field-card" id="tipo_telefoneEdit" name="tipo_telefone" required style="width: 30%;">
+            <option value="Celular" ${clienteEditando.tipoTelefone == 'Celular' ? 'selected' : ''}>Celular</option>
+            <option value="Fixo" ${clienteEditando.tipoTelefone == 'Fixo' ? 'selected' : ''}>Fixo</option>
+          </select>
+          <input class="field field-card" type="text" name="ddd" required maxlength="3" style="width: 20%;" value="${clienteEditando.ddd}" />
+          <input class="field field-card" type="tel" id="telefoneEdit" name="numero_telefone" required style="flex: 1;" value="${clienteEditando.numeroTelefone}" />
+        </div>
+
+        <div class="mt-6 row gap-3" style="justify-content:flex-end">
+          <a href="${pageContext.request.contextPath}/admin/clientes?clienteId=${param.clienteId}&busca=${param.busca}&ranking=${param.ranking}" class="btn">Cancelar</a>
+          <button type="button" class="btn btn-warning" onclick="$('#modalSenhaAdmin').css('display','flex')">Alterar Senha</button>
+          <button type="submit" class="btn btn-leaf">Salvar Modificações</button>
+        </div>
+      </form>
+
+      <!-- Endereços (Admin) -->
+      <section class="card section mt-8" style="background: #f9fafb;">
+        <div class="between">
+          <h2 class="serif" style="font-size:1.25rem">Endereços Registrados</h2>
+          <span class="small link-leaf" style="cursor:pointer" onclick="$('#modalEndereco').css('display','flex'); $('#formEnd')[0].reset(); $('#formEnd').attr('action','${pageContext.request.contextPath}/cliente/adicionar_endereco'); $('#formEnd').append('<input type=\'hidden\' name=\'origin\' value=\'admin\' />'); $('#formEnd_cid').val('${clienteEditando.id}');">Novo Endereço</span>
+        </div>
+        <div class="grid grid-2 mt-6">
+          <c:forEach var="end" items="${clienteEditando.enderecos}">
+            <div class="panel" style="background:#fff">
+              <div class="between start">
+                <p class="small" style="font-weight:500">${end.fraseIdentificacao}</p>
+                <span class="status-badge" style="background:#eee">${end.tipoEndereco}</span>
+              </div>
+              <p class="small muted mt-2">${end.tipoLogradouro} ${end.logradouro}, ${end.numero} ${end.complemento}<br />${end.bairro}, ${end.cidade}/${end.estado} — ${end.cep}</p>
+              <div class="row gap-3 mt-4 small">
+                <c:choose>
+                  <c:when test="${end.preferencial}">
+                    <span style="color: #f59e0b; font-weight: 700;">⭐ Principal</span>
+                  </c:when>
+                  <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/cliente/tornar_principal_endereco?id=${end.id}&cid=${clienteEditando.id}&origin=admin" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Tornar Principal</a>
+                  </c:otherwise>
+                </c:choose>
+                <span class="muted" style="cursor:pointer" onclick="window.location.href='${pageContext.request.contextPath}/cliente/excluir_endereco?id=${end.id}&cid=${clienteEditando.id}&origin=admin'">Excluir</span>
+              </div>
+            </div>
+          </c:forEach>
+        </div>
+      </section>
+
+      <!-- Cartões (Admin) -->
+      <section class="card section mt-6" style="background: #f9fafb;">
+        <div class="between">
+          <h2 class="serif" style="font-size:1.25rem">Cartões Registrados</h2>
+          <span class="small link-leaf" style="cursor:pointer" onclick="$('#modalCartao').css('display','flex'); $('#formCar').append('<input type=\'hidden\' name=\'origin\' value=\'admin\' />'); $('#formCar_cid').val('${clienteEditando.id}');">Novo Cartão</span>
+        </div>
+        <div class="grid grid-2 mt-6">
+          <c:forEach var="car" items="${clienteEditando.cartoes}">
+            <div class="panel between" style="background:#fff; flex-wrap: wrap; gap: 15px;">
+              <div class="row gap-3" style="flex-wrap: wrap; flex: 1;">
+                <div class="brandbox" style="white-space: nowrap; padding: 0 15px; text-align: center;">${car.bandeira.nome}</div>
+                <div style="min-width: 120px;"><p class="small" style="font-weight:500;">Final **** ${car.numero.substring(car.numero.length() - 4)}</p><p class="xsmall muted">Expira em ${car.validade}</p></div>
+              </div>
+              <div class="row gap-3 small" style="align-items: center">
+                <c:choose>
+                  <c:when test="${car.preferencial}">
+                    <span style="color: #f59e0b; font-weight: 700;">⭐ Principal</span>
+                  </c:when>
+                  <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/cliente/tornar_principal_cartao?id=${car.id}&cid=${clienteEditando.id}&origin=admin" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Tornar Principal</a>
+                  </c:otherwise>
+                </c:choose>
+                <span class="muted" style="cursor:pointer" onclick="window.location.href='${pageContext.request.contextPath}/cliente/excluir_cartao?id=${car.id}&cid=${clienteEditando.id}&origin=admin'">Excluir</span>
+              </div>
+            </div>
+          </c:forEach>
+        </div>
+      </section>
+
+    </div>
   </div>
-</div>
 
 </c:if>
-
 
 <div id="site-footer"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -529,8 +533,6 @@
   </div>
 </div>
 
-
-<!-- Modal Alterar Senha Admin -->
 <div id="modalSenhaAdmin" class="modal">
   <div class="modal-content" style="max-width: 500px;">
     <h3>Alterar Senha do Cliente</h3>

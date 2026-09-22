@@ -9,6 +9,7 @@ import java.io.IOException;
 
 @WebServlet("/errorHandler")
 public class ErrorServlet extends HttpServlet {
+    
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         handleError(req, resp);

@@ -20,7 +20,6 @@ public class Cliente extends EntidadeDominio {
     private List<Endereco> enderecos = new ArrayList<>();
     private List<CartaoCredito> cartoes = new ArrayList<>();
 
-    // Getters and Setters
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
 

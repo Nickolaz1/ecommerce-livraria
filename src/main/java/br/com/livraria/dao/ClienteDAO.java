@@ -28,9 +28,9 @@ public class ClienteDAO implements IDAO {
             conn = Conexao.getConnection();
             conn.setAutoCommit(false);
 
-            // Inserir Cliente
             String sqlCliente = "INSERT INTO clientes (nome, genero, data_nascimento, cpf, tipo_telefone, ddd, numero_telefone, email, senha, ranking, ativo) "
                               + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
             pst = conn.prepareStatement(sqlCliente, Statement.RETURN_GENERATED_KEYS);
             pst.setString(1, cliente.getNome());
             pst.setString(2, cliente.getGenero());
@@ -53,9 +53,9 @@ public class ClienteDAO implements IDAO {
                 cliente.setId(clienteId);
             }
 
-            // Inserir Endereços
             String sqlEndereco = "INSERT INTO enderecos (cliente_id, tipo_residencia, tipo_logradouro, logradouro, numero, complemento, bairro, cep, cidade, estado, pais, observacoes, tipo_endereco, frase_identificacao, preferencial) "
                                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
             PreparedStatement pstEnd = conn.prepareStatement(sqlEndereco);
             for (Endereco e : cliente.getEnderecos()) {
                 pstEnd.setInt(1, clienteId);
@@ -76,13 +76,12 @@ public class ClienteDAO implements IDAO {
                 pstEnd.executeUpdate();
             }
 
-            // Inserir Cartões
             String sqlCartao = "INSERT INTO cartoes_credito (cliente_id, bandeira_id, numero, nome_impresso, validade, cvv, preferencial) "
                              + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
             PreparedStatement pstCar = conn.prepareStatement(sqlCartao);
             for (CartaoCredito c : cliente.getCartoes()) {
                 pstCar.setInt(1, clienteId);
-                // Busca ID da bandeira pelo nome ou cria uma genérica
                 int bandeiraId = buscarBandeiraId(c.getBandeira().getNome(), conn);
                 pstCar.setInt(2, bandeiraId);
                 pstCar.setString(3, c.getNumero());
@@ -123,7 +122,7 @@ public class ClienteDAO implements IDAO {
         if (rs.next()) {
             return rs.getInt("id");
         }
-        return 1; // Default
+        return 1;
     }
 
     public List<Bandeira> consultarBandeiras() {
@@ -164,7 +163,7 @@ public class ClienteDAO implements IDAO {
         }
     }
 
-        public void alterarPeloAdmin(Cliente c) {
+    public void alterarPeloAdmin(Cliente c) {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement pst = conn.prepareStatement(
                 "UPDATE clientes SET nome=?, email=?, cpf=?, tipo_telefone=?, ddd=?, numero_telefone=?, data_nascimento=?, genero=?, ativo=?, ranking=? WHERE id=?"
@@ -250,9 +249,12 @@ public class ClienteDAO implements IDAO {
         Cliente cliente = null;
         try (Connection conn = Conexao.getConnection()) {
             String sql = "SELECT * FROM clientes WHERE id = ?";
+
             PreparedStatement pst = conn.prepareStatement(sql);
             pst.setInt(1, id);
+
             ResultSet rs = pst.executeQuery();
+
             if (rs.next()) {
                 cliente = new Cliente();
                 cliente.setId(rs.getInt("id"));
@@ -316,12 +318,12 @@ public class ClienteDAO implements IDAO {
         }
         return cliente;
     }
-
-    
+  
     public void alterarAdmin(Cliente cliente) {
         try (Connection conn = Conexao.getConnection();
              PreparedStatement pst = conn.prepareStatement(
                 "UPDATE clientes SET nome=?, genero=?, data_nascimento=?, cpf=?, tipo_telefone=?, ddd=?, numero_telefone=?, email=?, ranking=?, ativo=? WHERE id=?")) {
+            
             pst.setString(1, cliente.getNome());
             pst.setString(2, cliente.getGenero());
             pst.setDate(3, new java.sql.Date(cliente.getDataNascimento().getTime()));
@@ -354,6 +356,7 @@ public class ClienteDAO implements IDAO {
         try (Connection conn = Conexao.getConnection()) {
             String sqlEnd = "INSERT INTO enderecos (cliente_id, tipo_residencia, tipo_logradouro, logradouro, numero, bairro, cep, cidade, estado, pais, observacoes, tipo_endereco, frase_identificacao, preferencial, complemento) "
                           + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
             PreparedStatement pstEnd = conn.prepareStatement(sqlEnd);
             pstEnd.setInt(1, clienteId);
             pstEnd.setString(2, e.getTipoResidencia());
@@ -379,7 +382,9 @@ public class ClienteDAO implements IDAO {
     public void alterarEndereco(Endereco e) {
         try (Connection conn = Conexao.getConnection()) {
             String sqlEnd = "UPDATE enderecos SET tipo_residencia=?, tipo_logradouro=?, logradouro=?, numero=?, bairro=?, cep=?, cidade=?, estado=?, pais=?, observacoes=?, tipo_endereco=?, frase_identificacao=?, preferencial=?, complemento=? WHERE id=?";
+            
             PreparedStatement pstEnd = conn.prepareStatement(sqlEnd);
+            
             pstEnd.setString(1, e.getTipoResidencia());
             pstEnd.setString(2, e.getTipoLogradouro());
             pstEnd.setString(3, e.getLogradouro());
@@ -415,6 +420,7 @@ public class ClienteDAO implements IDAO {
         try (Connection conn = Conexao.getConnection()) {
             String sqlCartao = "INSERT INTO cartoes_credito (cliente_id, bandeira_id, numero, nome_impresso, validade, cvv, preferencial) "
                              + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            
             PreparedStatement pstCar = conn.prepareStatement(sqlCartao);
             pstCar.setInt(1, clienteId);
             int bandeiraId = buscarBandeiraId(c.getBandeira().getNome(), conn);

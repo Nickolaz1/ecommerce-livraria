@@ -317,7 +317,7 @@
 
 <script>
 $(document).ready(function() {
-  // Formatters on load
+
   function applyMasks() {
       let cpf = $('#cpf').val().replace(/\D/g, "");
       if (cpf.length === 11) {
@@ -334,11 +334,11 @@ $(document).ready(function() {
       let v = input.val().replace(/\D/g, "");
       
       if (tipo === 'Celular') {
-          input.attr('maxlength', '10'); // 9 digits + 1 hyphen
+          input.attr('maxlength', '10');
           v = v.substring(0, 9);
           v = v.replace(/(\d{5})(\d)/, "$1-$2");
       } else if (tipo === 'Fixo') {
-          input.attr('maxlength', '9');  // 8 digits + 1 hyphen
+          input.attr('maxlength', '9');
           v = v.substring(0, 8);
           v = v.replace(/(\d{4})(\d)/, "$1-$2");
       } else {

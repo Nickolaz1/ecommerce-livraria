@@ -40,18 +40,19 @@ public class ClienteServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String path = req.getServletPath();
+
         if (path.equals("/admin/clientes")) {
             Cliente filtro = new Cliente();
             String busca = req.getParameter("busca");
             String ranking = req.getParameter("ranking");
             
             if (busca != null && !busca.trim().isEmpty()) {
-                filtro.setNome(busca); // DAO usa nome como campo genérico para busca de texto
+                filtro.setNome(busca);
             }
             if (ranking != null && !ranking.equals("Todos") && !ranking.trim().isEmpty()) {
                 filtro.setRanking(Integer.parseInt(ranking));
             } else {
-                filtro.setRanking(null); // Explicitly remove the default ranking=0 for filtering
+                filtro.setRanking(null);
             }
             
             List<EntidadeDominio> clientes = clienteDAO.consultar(filtro);
@@ -69,8 +70,8 @@ public class ClienteServlet extends HttpServlet {
                 req.setAttribute("clienteEditando", editando);
             }
             
-            req.getRequestDispatcher("/WEB-INF/views/admin/clientes.jsp").forward(req, resp);
-                } else if (path.equals("/cliente/excluir_endereco")) {
+            req.getRequestDispatcher("/WEB-INF/views/admin/clientes.jsp").forward(req, resp);     
+        } else if (path.equals("/cliente/excluir_endereco")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
                 int cid = Integer.parseInt(req.getParameter("cid"));
@@ -180,11 +181,6 @@ public class ClienteServlet extends HttpServlet {
         }
     }
 
-    private String unmask(String value) {
-        if (value != null) return value.replaceAll("\\D", "");
-        return null;
-    }
-
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String path = req.getServletPath();
@@ -211,8 +207,10 @@ public class ClienteServlet extends HttpServlet {
                 e.printStackTrace();
                 resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + req.getParameter("id") + "&erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : "Erro desconhecido", "UTF-8"));
             }
+
         } else if (path.equals("/cliente/salvar")) {
             Cliente cliente = new Cliente();
+
             try {
                 cliente.setNome(req.getParameter("nome"));
                 cliente.setEmail(req.getParameter("email"));
@@ -233,7 +231,6 @@ public class ClienteServlet extends HttpServlet {
                 String confirmaSenha = req.getParameter("confirma_senha");
                 cliente.setSenha(senha);
                 
-                // Múltiplos endereços
                 String[] ceps = req.getParameterValues("cep");
                 String[] logradouros = req.getParameterValues("logradouro");
                 String[] numeros = req.getParameterValues("numero");
@@ -284,12 +281,12 @@ public class ClienteServlet extends HttpServlet {
                     }
                 }
                 
-                // Cartoes
                 String[] nums = req.getParameterValues("cartao_numero");
                 String[] tits = req.getParameterValues("cartao_titular");
                 String[] vals = req.getParameterValues("cartao_validade");
                 String[] cvvs = req.getParameterValues("cartao_cvv");
                 String[] bands = req.getParameterValues("cartao_bandeira");
+                
                 if (nums != null) {
                     for(int i = 0; i < nums.length; i++) {
                         CartaoCredito cartao = new CartaoCredito();
@@ -305,7 +302,6 @@ public class ClienteServlet extends HttpServlet {
                     }
                 }
                 
-                // --- VALIDACOES NO FINAL ---
                 if (senha == null || !senha.equals(confirmaSenha)) {
                     throw new RuntimeException("As senhas não conferem.");
                 }
@@ -316,7 +312,6 @@ public class ClienteServlet extends HttpServlet {
                     throw new RuntimeException("É obrigatório cadastrar pelo menos um endereço de Entrega e um de Cobrança (ou um que seja Ambos).");
                 }
                 
-                // Salvar no BD
                 clienteDAO.salvar(cliente);
                 
                 resp.sendRedirect(req.getContextPath() + "/cliente/conta");
@@ -335,6 +330,7 @@ public class ClienteServlet extends HttpServlet {
                 req.setAttribute("bandeiras", clienteDAO.consultarBandeiras());
                 req.getRequestDispatcher("/WEB-INF/views/cliente/cadastro.jsp").forward(req, resp);
             }
+
         } else if (path.equals("/cliente/alterar_dados")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
@@ -354,6 +350,7 @@ public class ClienteServlet extends HttpServlet {
                 e.printStackTrace();
                 resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true");
             }
+
         } else if (path.equals("/cliente/alterar_senha")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
@@ -379,6 +376,7 @@ public class ClienteServlet extends HttpServlet {
                 e.printStackTrace();
                 resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage(), "UTF-8"));
             }
+
         } else if (path.equals("/cliente/adicionar_endereco")) {
             try {
                 int id = Integer.parseInt(req.getParameter("cliente_id"));
@@ -413,6 +411,7 @@ public class ClienteServlet extends HttpServlet {
                     resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : e.toString(), "UTF-8"));
                 }
             }
+
         } else if (path.equals("/cliente/alterar_endereco")) {
             try {
                 Endereco endereco = new Endereco();
@@ -436,6 +435,7 @@ public class ClienteServlet extends HttpServlet {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+
         } else if (path.equals("/cliente/adicionar_cartao")) {
             try {
                 int id = Integer.parseInt(req.getParameter("cliente_id"));
@@ -464,6 +464,7 @@ public class ClienteServlet extends HttpServlet {
                     resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : e.toString(), "UTF-8"));
                 }
             }
+
         } else if (path.equals("/cliente/excluir")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
@@ -475,6 +476,7 @@ public class ClienteServlet extends HttpServlet {
                 e.printStackTrace();
                 resp.sendRedirect(req.getContextPath() + "/admin/clientes?erro=true");
             }
+
         } else if (path.equals("/admin/clientes/alterar")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
@@ -493,8 +495,6 @@ public class ClienteServlet extends HttpServlet {
                 c.setRanking(Integer.parseInt(req.getParameter("ranking")));
                 
                 clienteDAO.alterarPeloAdmin(c);
-                // Wait, DAO alterar() updates nome, email, cpf, dataNascimento, genero, ddd, telefone, tipo_telefone
-                // Let's also update ativo and ranking manually or in the DAO. We should check ClienteDAO.alterar.
                 
                 resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + id);
             } catch (Exception e) {
@@ -502,5 +502,10 @@ public class ClienteServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + req.getParameter("id") + "&erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : e.toString(), "UTF-8"));
             }
         }
+    }
+
+    private String unmask(String value) {
+        if (value != null) return value.replaceAll("\\D", "");
+        return null;
     }
 }
