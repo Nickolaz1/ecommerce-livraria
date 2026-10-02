@@ -8,9 +8,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebServlet(urlPatterns = {
-    "/cliente/carrinho",
     "/cliente/cadastro",
-    "/cliente/catalogo",
     "/cliente/chatbot",
     "/cliente/checkout",
     "/cliente/conta",

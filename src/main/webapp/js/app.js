@@ -269,3 +269,72 @@ $(function() {
   });
 
 });
+
+$(function() {
+  // AJAX Add to Cart (Catálogo)
+  $(document).on("submit", "form[action*='/cliente/carrinho/adicionar']", function(e) {
+    e.preventDefault();
+    var $form = $(this);
+    var $btn = $form.find("button[type='submit']");
+    var originalText = $btn.text();
+    $btn.text("Adicionado!").css("color", "var(--leaf)");
+    setTimeout(function() {
+        $btn.text(originalText).css("color", "");
+    }, 2000);
+
+    $.ajax({
+      type: "POST",
+      url: $form.attr("action"),
+      data: $form.serialize(),
+      success: function() {
+        // Success silently in background
+      },
+      error: function(xhr) {
+        alert(xhr.responseText || "Erro ao adicionar.");
+        $btn.text(originalText).css("color", "");
+      }
+    });
+  });
+
+    // AJAX Update Cart (Carrinho)
+  $(document).on("change", "form[action*='/cliente/carrinho/atualizar'] input[name='quantidade']", function(e) {
+    var $form = $(this).closest("form");
+    $.ajax({
+      type: "POST",
+      url: $form.attr("action"),
+      data: $form.serialize(),
+      dataType: "json",
+      success: function(data) {
+        $form.closest(".between").find(".item-subtotal-val").text(data.itemSubtotal);
+        $(".cart-total-val").text(data.cartTotal);
+      },
+      error: function(xhr) {
+        alert(xhr.responseText || "Estoque insuficiente.");
+        window.location.reload();
+      }
+    });
+  });
+  
+  // AJAX Remove Item (Carrinho)
+  $(document).on("submit", "form[action*='/cliente/carrinho/remover']", function(e) {
+    e.preventDefault();
+    var $form = $(this);
+    $.ajax({
+      type: "POST",
+      url: $form.attr("action"),
+      data: $form.serialize(),
+      success: function(data) {
+        var newGrid = $(data).find(".cart-grid").html();
+        if (newGrid) {
+            $(".cart-grid").html(newGrid);
+        } else {
+            window.location.reload();
+        }
+      },
+      error: function(xhr) {
+        alert(xhr.responseText || "Erro ao remover.");
+        window.location.reload();
+      }
+    });
+  });
+});
