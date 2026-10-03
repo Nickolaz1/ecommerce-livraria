@@ -24,7 +24,7 @@ public class NavegacaoClienteServlet extends HttpServlet {
         if ("/cliente/cadastro".equals(path)) {
             br.com.livraria.dao.ClienteDAO dao = new br.com.livraria.dao.ClienteDAO();
             req.setAttribute("bandeiras", dao.consultarBandeiras());
-        } else if ("/cliente/conta".equals(path)) {
+        } else if ("/cliente/conta".equals(path) || "/cliente/checkout".equals(path)) {
             br.com.livraria.dao.ClienteDAO dao = new br.com.livraria.dao.ClienteDAO();
             java.util.List<br.com.livraria.dominio.EntidadeDominio> clientes = dao.consultar(new br.com.livraria.dominio.Cliente());
             if (!clientes.isEmpty()) {

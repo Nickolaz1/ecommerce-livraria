@@ -397,11 +397,13 @@ public class ClienteServlet extends HttpServlet {
                 endereco.setPreferencial(false);
                 clienteDAO.adicionarEndereco(endereco, id);
                 String origin = req.getParameter("origin");
-                if ("admin".equals(origin)) {
-                    resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + id);
-                } else {
-                    resp.sendRedirect(req.getContextPath() + "/cliente/conta");
-                }
+                                  if ("admin".equals(origin)) {
+                      resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + id);
+                  } else if ("checkout".equals(origin)) {
+                      resp.sendRedirect(req.getContextPath() + "/cliente/checkout");
+                  } else {
+                      resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+                  }
             } catch (Exception e) {
                 e.printStackTrace();
                 String origin = req.getParameter("origin");
@@ -450,11 +452,13 @@ public class ClienteServlet extends HttpServlet {
                 cartao.setBandeira(bandeira);
                 clienteDAO.adicionarCartao(cartao, id);
                 String origin = req.getParameter("origin");
-                if ("admin".equals(origin)) {
-                    resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + id);
-                } else {
-                    resp.sendRedirect(req.getContextPath() + "/cliente/conta");
-                }
+                                  if ("admin".equals(origin)) {
+                      resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + id);
+                  } else if ("checkout".equals(origin)) {
+                      resp.sendRedirect(req.getContextPath() + "/cliente/checkout");
+                  } else {
+                      resp.sendRedirect(req.getContextPath() + "/cliente/conta");
+                  }
             } catch (Exception e) {
                 e.printStackTrace();
                 String origin = req.getParameter("origin");

@@ -52,7 +52,18 @@ public class Carrinho {
         itens.removeIf(i -> i.getLivro().getId().equals(livroId));
     }
 
+        private Double frete = 0.0;
+
+    public Double getFrete() {
+        return frete;
+    }
+
+    public void setFrete(Double frete) {
+        this.frete = frete;
+    }
+
     public Double getTotal() {
-        return itens.stream().mapToDouble(ItemCarrinho::getSubtotal).sum();
+        double subtotal = itens.stream().mapToDouble(ItemCarrinho::getSubtotal).sum();
+        return subtotal + (frete != null ? frete : 0.0);
     }
 }

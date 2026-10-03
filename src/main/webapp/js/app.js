@@ -337,4 +337,31 @@ $(function() {
       }
     });
   });
+    // AJAX Update Freight
+  function atualizarFrete() {
+    var $selecionado = $("input[name='enderecoId']:checked");
+    if ($selecionado.length === 0) return;
+    
+    var estado = $selecionado.attr("data-estado");
+    
+    $.ajax({
+      type: "POST",
+      url: "/cliente/carrinho/calcular_frete",
+      data: { estado: estado },
+      dataType: "json",
+      success: function(data) {
+        $(".frete-val").text(data.valorFrete);
+        $(".cart-total-val").text(data.cartTotal);
+      }
+    });
+  }
+
+  $(document).on("change", "input[name='enderecoId']", function() {
+    atualizarFrete();
+  });
+  
+  if (window.location.pathname.indexOf("/cliente/checkout") !== -1) {
+    atualizarFrete();
+  }
+
 });

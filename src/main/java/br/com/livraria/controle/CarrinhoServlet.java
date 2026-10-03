@@ -36,8 +36,10 @@ public class CarrinhoServlet extends HttpServlet {
             adicionarItem(req, resp);
                 } else if (action != null && action.equals("/atualizar")) {
             atualizarItem(req, resp);
-} else if (action != null && action.equals("/remover")) {
+        } else if (action != null && action.equals("/remover")) {
             removerItem(req, resp);
+        } else if (action != null && action.equals("/calcular_frete")) {
+            calcularFrete(req, resp);
         }
     }
 
@@ -136,5 +138,43 @@ public class CarrinhoServlet extends HttpServlet {
             session.setAttribute("carrinho", carrinho);
         }
         return carrinho;
+    }
+    private void calcularFrete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        try {
+            String estado = req.getParameter("estado");
+            Carrinho carrinho = obterCarrinhoSessao(req);
+            
+            // Regra de Negócio de Frete
+            double taxaManuseio = 10.0;
+            
+            int quantidadeTotalLivros = carrinho.getItens().stream().mapToInt(br.com.livraria.dominio.ItemCarrinho::getQuantidade).sum();
+            double fatorPeso = quantidadeTotalLivros * 2.50;
+            
+            double fatorRegional = 0.0;
+            if (estado != null) {
+                String uf = estado.toUpperCase().trim();
+                if (uf.matches("PR|SC|RS|MS|MT|GO|DF")) {
+                    fatorRegional = 15.0;
+                } else if (uf.matches("BA|SE|AL|PE|PB|RN|CE|PI|MA|TO|PA|AP|RR|AM|AC|RO")) {
+                    fatorRegional = 30.0;
+                }
+            }
+            
+            double valorFrete = taxaManuseio + fatorPeso + fatorRegional;
+            carrinho.setFrete(valorFrete);
+            
+            resp.setContentType("application/json");
+            resp.setCharacterEncoding("UTF-8");
+            
+            java.util.Locale ptBR = new java.util.Locale("pt", "BR");
+            String freteFormatado = String.format(ptBR, "R$ %,.2f", valorFrete);
+            String totalFormatado = String.format(ptBR, "R$ %,.2f", carrinho.getTotal());
+            
+            resp.getWriter().write(String.format("{\"valorFrete\": \"%s\", \"cartTotal\": \"%s\"}", freteFormatado, totalFormatado));
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        }
     }
 }
