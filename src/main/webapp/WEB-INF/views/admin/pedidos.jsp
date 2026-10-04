@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -42,41 +43,36 @@
         <tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Itens</th><th>Total</th><th>Status</th><th>Alterar status</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td style="font-weight:500">#92834</td><td>Nickolas Souza</td><td class="muted">02/09/2026</td><td class="muted">2</td><td>R$ 145,80</td>
-          <td><span class="status-badge status-transito">Em transporte</span></td>
-          <td><select class="field" style="width:auto;padding:.4rem .75rem;font-size:.75rem">
-            <option>EM ABERTO</option><option>EM PROCESSAMENTO</option><option>APROVADO PAGAMENTO</option><option>REPROVADO PAGAMENTO</option><option selected>EM TRANSPORTE</option><option>ENTREGUE</option>
-          </select></td>
-        </tr>
-        <tr>
-          <td style="font-weight:500">#92829</td><td>Marina Lopes</td><td class="muted">24/08/2026</td><td class="muted">1</td><td>R$ 58,90</td>
-          <td><span class="status-badge status-entregue">Entregue</span></td>
-          <td><select class="field" style="width:auto;padding:.4rem .75rem;font-size:.75rem">
-            <option>EM ABERTO</option><option>EM PROCESSAMENTO</option><option>APROVADO PAGAMENTO</option><option>REPROVADO PAGAMENTO</option><option>EM TRANSPORTE</option><option selected>ENTREGUE</option>
-          </select></td>
-        </tr>
-        <tr>
-          <td style="font-weight:500">#92815</td><td>Caio Bertoldo</td><td class="muted">10/08/2026</td><td class="muted">2</td><td>R$ 101,90</td>
-          <td><span class="status-badge status-processamento">Em processamento</span></td>
-          <td><select class="field" style="width:auto;padding:.4rem .75rem;font-size:.75rem">
-            <option>EM ABERTO</option><option selected>EM PROCESSAMENTO</option><option>APROVADO PAGAMENTO</option><option>REPROVADO PAGAMENTO</option><option>EM TRANSPORTE</option><option>ENTREGUE</option>
-          </select></td>
-        </tr>
-        <tr>
-          <td style="font-weight:500">#92790</td><td>Júlia Ferrari</td><td class="muted">01/08/2026</td><td class="muted">3</td><td>R$ 189,70</td>
-          <td><span class="status-badge status-pagamento">Aprovado pagamento</span></td>
-          <td><select class="field" style="width:auto;padding:.4rem .75rem;font-size:.75rem">
-            <option>EM ABERTO</option><option>EM PROCESSAMENTO</option><option selected>APROVADO PAGAMENTO</option><option>REPROVADO PAGAMENTO</option><option>EM TRANSPORTE</option><option>ENTREGUE</option>
-          </select></td>
-        </tr>
-        <tr>
-          <td style="font-weight:500">#92766</td><td>Diego Antunes</td><td class="muted">22/07/2026</td><td class="muted">1</td><td>R$ 45,00</td>
-          <td><span class="status-badge status-cancelado">Reprovado pagamento</span></td>
-          <td><select class="field" style="width:auto;padding:.4rem .75rem;font-size:.75rem">
-            <option>EM ABERTO</option><option>EM PROCESSAMENTO</option><option>APROVADO PAGAMENTO</option><option selected>REPROVADO PAGAMENTO</option><option>EM TRANSPORTE</option><option>ENTREGUE</option>
-          </select></td>
-        </tr>
+        <c:forEach var="pedido" items="${pedidos}">
+          <tr>
+            <td style="font-weight:500">#${pedido.id}</td>
+            <td>${pedido.cliente.nome}</td>
+            <td class="muted"><fmt:formatDate value="${pedido.dataPedido}" pattern="dd/MM/yyyy" /></td>
+            <td class="muted">${pedido.itens.size()}</td>
+            <td>R$ <fmt:formatNumber value="${pedido.total}" pattern="#,##0.00" /></td>
+            <td>
+              <c:choose>
+                <c:when test="${pedido.status == 'EM_ABERTO'}"><span class="status-badge status-aberto">Em aberto</span></c:when>
+                <c:when test="${pedido.status == 'EM_PROCESSAMENTO'}"><span class="status-badge status-processamento">Em processamento</span></c:when>
+                <c:when test="${pedido.status == 'APROVADO_PAGAMENTO'}"><span class="status-badge status-pagamento">Aprovado pagamento</span></c:when>
+                <c:when test="${pedido.status == 'REPROVADO_PAGAMENTO'}"><span class="status-badge status-cancelado">Reprovado pagamento</span></c:when>
+                <c:when test="${pedido.status == 'EM_TRANSPORTE'}"><span class="status-badge status-transito">Em transporte</span></c:when>
+                <c:when test="${pedido.status == 'ENTREGUE'}"><span class="status-badge status-entregue">Entregue</span></c:when>
+                <c:otherwise><span class="status-badge">${pedido.status}</span></c:otherwise>
+              </c:choose>
+            </td>
+            <td>
+              <select class="field" style="width:auto;padding:.4rem .75rem;font-size:.75rem">
+                <option value="EM_ABERTO" ${pedido.status == 'EM_ABERTO' ? 'selected' : ''}>EM ABERTO</option>
+                <option value="EM_PROCESSAMENTO" ${pedido.status == 'EM_PROCESSAMENTO' ? 'selected' : ''}>EM PROCESSAMENTO</option>
+                <option value="APROVADO_PAGAMENTO" ${pedido.status == 'APROVADO_PAGAMENTO' ? 'selected' : ''}>APROVADO PAGAMENTO</option>
+                <option value="REPROVADO_PAGAMENTO" ${pedido.status == 'REPROVADO_PAGAMENTO' ? 'selected' : ''}>REPROVADO PAGAMENTO</option>
+                <option value="EM_TRANSPORTE" ${pedido.status == 'EM_TRANSPORTE' ? 'selected' : ''}>EM TRANSPORTE</option>
+                <option value="ENTREGUE" ${pedido.status == 'ENTREGUE' ? 'selected' : ''}>ENTREGUE</option>
+              </select>
+            </td>
+          </tr>
+        </c:forEach>
       </tbody>
     </table>
   </section>

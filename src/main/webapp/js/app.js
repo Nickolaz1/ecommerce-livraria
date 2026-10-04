@@ -350,7 +350,8 @@ $(function() {
       data: { estado: estado },
       dataType: "json",
       success: function(data) {
-        $(".frete-val").text(data.valorFrete);
+                $(".frete-val").text(data.valorFrete);
+        $(".cart-subtotal-val").text(data.subTotal);
         $(".cart-total-val").text(data.cartTotal);
       }
     });

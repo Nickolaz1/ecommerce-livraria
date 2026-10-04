@@ -62,8 +62,11 @@ public class Carrinho {
         this.frete = frete;
     }
 
+        public Double getSubtotal() {
+        return itens.stream().mapToDouble(ItemCarrinho::getSubtotal).sum();
+    }
+
     public Double getTotal() {
-        double subtotal = itens.stream().mapToDouble(ItemCarrinho::getSubtotal).sum();
-        return subtotal + (frete != null ? frete : 0.0);
+        return getSubtotal() + (frete != null ? frete : 0.0);
     }
 }

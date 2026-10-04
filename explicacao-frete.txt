@@ -1,0 +1,10 @@
+### A Fórmula Sugerida para Apresentação
+Na sua apresentação, você pode explicar que o sistema adota as seguintes regras de negócio para o cálculo:
+1. **Taxa de Manuseio (Fixa):** R$ 10,00 (cobre embalagem e logística interna).
+2. **Fator Peso/Volume:** R$ 2,50 **multiplicado pela quantidade** total de livros no carrinho.
+3. **Fator Regional:** Baseado na UF (Estado) do endereço selecionado:
+   - *Sudeste (SP, RJ, MG, ES):* Isento de taxa extra (R$ 0,00) ou valor baixo.
+   - *Sul (PR, SC, RS) / Centro-Oeste:* Acréscimo de R$ 15,00.
+   - *Norte / Nordeste:* Acréscimo de R$ 30,00.
+
+*(Exemplo: Comprar 2 livros para São Paulo custará `10 + (2.5 * 2) + 0 = R$ 15,00`. Comprar os mesmos 2 livros para o Ceará custará `10 + (2.5 * 2) + 30 = R$ 45,00`).*

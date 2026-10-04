@@ -47,24 +47,40 @@
           <c:forEach var="car" items="${cliente.cartoes}">
               <div class="pay-row">
                 <div class="row gap-3">
-                  <div class="brandbox">${car.bandeira.nome}</div>
+                  <div class="brandbox" style="padding: 0 15px;">${car.bandeira.nome}</div>
                   <div><p class="small" style="font-weight:500">Final **** ${car.numero.substring(car.numero.length() - 4)}</p><p class="xsmall muted">Expira em ${car.validade}</p></div>
                 </div>
-                <div class="row gap-4">
+                <div class="row gap-4" style="align-items: center;">
                   <input type="checkbox" name="cartoesSelecionados" value="${car.id}" style="accent-color: var(--leaf);" />
                   <input type="number" class="field" name="valorCartao_${car.id}" style="width: 100px; padding: 0.25rem;" placeholder="Valor R$" step="0.01" />
+                  <button type="button" class="btn-dashed" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin: 0;" onclick="preencherValorMaximoCartao('${car.id}')">Máx</button>
                 </div>
               </div>
           </c:forEach>
-          <button class="btn-dashed">+ Adicionar Novo Cartão</button>
+          <div class="row gap-2" style="margin-top: 1rem;" id="botoesAdicionarPagamento">
+            <button type="button" class="btn-dashed" onclick="$('#modalCartao').css('display','flex'); $('#modalCartao form')[0].reset();">+ Adicionar Novo Cartão</button>
+            <button type="button" class="btn-dashed" onclick="$('#modalCupomTroca').css('display','flex');">+ Adicionar Cupom de Troca</button>
+          </div>
         </div>
       </section>
 
       <section style="margin-top:2.5rem">
         <p class="small" style="font-weight:500;margin-bottom:1rem">Cupom Promocional</p>
         <div class="row gap-2">
-          <input class="field field-card" type="text" placeholder="CÓDIGO DO CUPOM" />
-          <button class="btn btn-dark" style="padding:.5rem 1.5rem">Aplicar</button>
+          <select class="field field-card" name="cupomPromocional" id="selectCupomPromocional">
+            <option value="">Selecione um cupom promocional</option>
+            <c:forEach var="cupom" items="${cupons}">
+              <c:if test="${cupom.tipo == 'PROMOCIONAL' && !cupom.usado}">
+                <option value="${cupom.codigo}" data-valor="${cupom.valor}" data-tipo="${cupom.tipoDesconto}">${cupom.codigo} - 
+                  <c:choose>
+                    <c:when test="${cupom.tipoDesconto == 'PORCENTAGEM'}"><fmt:formatNumber value="${cupom.valor}" pattern="#,##0" />%</c:when>
+                    <c:otherwise>R$ <fmt:formatNumber value="${cupom.valor}" pattern="#,##0.00" /></c:otherwise>
+                  </c:choose>
+                </option>
+              </c:if>
+            </c:forEach>
+          </select>
+          <button type="button" id="btnAplicarCupom" class="btn btn-dark" style="padding:.5rem 1.5rem">Aplicar</button>
         </div>
       </section>
     </div>
@@ -74,16 +90,92 @@
       <c:forEach var="item" items="${sessionScope.carrinho.itens}">
           <div class="line"><span class="muted">${item.livro.titulo} (${item.quantidade}x)</span><span>R$ <fmt:formatNumber value="${item.subtotal}" pattern="#,##0.00" /></span></div>
       </c:forEach>
-      <div class="line" style="border-top:1px solid var(--border);padding-top:1rem"><span class="muted">Subtotal</span><span>R$ <fmt:formatNumber value="${sessionScope.carrinho.total}" pattern="#,##0.00" /></span></div>
+      <div class="line" style="border-top:1px solid var(--border);padding-top:1rem"><span class="muted">Subtotal</span><span class="cart-subtotal-val">R$ <fmt:formatNumber value="${sessionScope.carrinho.subtotal}" pattern="#,##0.00" /></span></div>
       <div class="line"><span class="muted">Frete</span><span class="frete-val">A calcular</span></div>
-      <div class="total"><span>Total</span><span>R$ <fmt:formatNumber value="${sessionScope.carrinho.total}" pattern="#,##0.00" /></span></div>
+      <div id="linhaDesconto" class="line" style="display:none; color: var(--leaf); font-weight: 500;">
+        <span>Desconto Promocional</span>
+        <span id="valorDescontoTexto">- R$ 0,00</span>
+      </div>
+      <div class="total"><span>Total</span><span class="cart-total-val" id="summaryTotalText" data-base="${sessionScope.carrinho.total}">R$ <fmt:formatNumber value="${sessionScope.carrinho.total}" pattern="#,##0.00" /></span></div>
       <div class="xsmall muted" style="margin-top:1rem;margin-bottom:2rem;">
         <p>Valores podem ser divididos em múltiplos cartões.</p>
       </div>
-      <a class="btn btn-clay btn-lg" style="margin-top:2rem" href="${pageContext.request.contextPath}/cliente/pedidos">Confirmar Pagamento</a>
+      <button type="button" id="btnConfirmarCompra" class="btn btn-clay btn-lg" style="margin-top:2rem; width: 100%;">Confirmar Pagamento</button>
     </div>
   </div>
 </main>
+
+
+<div id="modalCupomTroca" class="modal">
+  <div class="modal-content" style="max-width: 600px; padding: 2rem;">
+    <h3 style="margin-bottom: 1.5rem;">Adicionar Cupom de Troca</h3>
+    <div class="grid" style="gap:1.25rem">
+      <div>
+        <label class="lbl">Selecione um cupom disponível *</label>
+        <select class="field field-card" id="selectCupomTrocaModal">
+          <option value="">Selecione...</option>
+          <c:forEach var="cupom" items="${cupons}">
+            <c:if test="${cupom.tipo == 'TROCA' && !cupom.usado}">
+              <option value="${cupom.codigo}" data-valor="${cupom.valor}">
+                ${cupom.codigo} - R$ <fmt:formatNumber value="${cupom.valor}" pattern="#,##0.00" />
+              </option>
+            </c:if>
+          </c:forEach>
+        </select>
+      </div>
+    </div>
+    <div class="mt-6 row gap-3" style="justify-content:flex-end">
+      <button type="button" class="btn" onclick="$('#modalCupomTroca').hide()">Cancelar</button>
+      <button type="button" class="btn btn-leaf" id="btnConfirmarCupomTroca">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalCartao" class="modal">
+  <div class="modal-content" style="max-width: 800px; padding: 2rem;">
+    <h3 style="margin-bottom: 1.5rem;">Novo Cartão</h3>
+    <form action="${pageContext.request.contextPath}/cliente/adicionar_cartao" method="post">
+      <input type="hidden" name="cliente_id" value="${cliente.id}" />
+        <input type="hidden" name="origin" value="checkout" />
+      
+      <div class="grid grid-2" style="gap:1.25rem">
+        <div>
+          <label class="lbl">Bandeira *</label>
+          <select class="field field-card" name="cartao_bandeira" required>
+            <option value="" disabled selected>Selecione...</option>
+            <c:forEach items="${bandeiras}" var="bandeira">
+              <option value="${bandeira.nome}">${bandeira.nome}</option>
+            </c:forEach>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Número do cartão *</label>
+          <input class="field field-card cartao-numero" type="text" name="cartao_numero" placeholder="0000 0000 0000 0000" maxlength="19" required />
+        </div>
+        <div>
+          <label class="lbl">Nome impresso no cartão *</label>
+          <input class="field field-card" type="text" name="cartao_titular" placeholder="Nome idêntico ao cartão" required />
+        </div>
+        <div>
+          <label class="lbl">Validade *</label>
+          <input class="field field-card cartao-validade" type="text" name="cartao_validade" placeholder="MM/AA" maxlength="5" required />
+        </div>
+        <div>
+          <label class="lbl">Código de Segurança (CVV) *</label>
+          <div style="position: relative;">
+            <input class="field field-card" type="password" name="cartao_cvv" maxlength="3" placeholder="123" required style="padding-right: 40px;" />
+            <i class="fa-regular fa-eye toggle-password" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #888;"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 row gap-3" style="justify-content:flex-end">
+        <button type="button" class="btn" onclick=".modal.hide()">Cancelar</button>
+        <button type="submit" class="btn btn-leaf">Salvar Cartão</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div id="modalEndereco" class="modal">
   <div class="modal-content" style="max-width: 800px; padding: 2rem;">
@@ -224,5 +316,207 @@
 <div id="site-footer"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/app.js?v=6"></script>
+
+<script>
+$(document).ready(function() {
+  $('input[name^="valorCartao_"]').on('input focus', function() {
+      const id = $(this).attr('name').split('_')[1];
+      if ($(this).val() !== '') {
+          $('input[name="cartoesSelecionados"][value="'+id+'"]').prop('checked', true);
+      } else {
+          $('input[name="cartoesSelecionados"][value="'+id+'"]').prop('checked', false);
+      }
+  });
+
+  $('#btnAplicarCupom').click(function() {
+    const option = $('#selectCupomPromocional').find('option:selected');
+    const base = parseFloat($('#summaryTotalText').data('base'));
+    
+    if (!option.val()) {
+      $('#linhaDesconto').hide();
+      $('#summaryTotalText').text('R$ ' + base.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+      return;
+    }
+
+    const valor = parseFloat(option.data('valor'));
+    const tipo = option.data('tipo');
+    
+    let desconto = 0;
+    if (tipo === 'PORCENTAGEM') {
+      desconto = base * (valor / 100);
+    } else {
+      desconto = valor;
+    }
+
+    if (desconto > base) desconto = base;
+    
+    let novoTotal = base - desconto;
+    
+    $('#valorDescontoTexto').text('- R$ ' + desconto.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+    $('#linhaDesconto').show();
+    $('#summaryTotalText').text('R$ ' + novoTotal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+  });
+
+  $('#btnConfirmarCupomTroca').click(function() {
+    const option = $('#selectCupomTrocaModal').find('option:selected');
+    const codigo = option.val();
+    if(!codigo) return;
+    const valor = parseFloat(option.data('valor'));
+    
+    if ($('#row_cupom_' + codigo).length > 0) {
+        alert('Este cupom já foi adicionado!');
+        return;
+    }
+    
+    const formattedValue = valor.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const html = `
+      <div class="pay-row" id="row_cupom_` + codigo + `">
+        <div class="row gap-3">
+          <div class="brandbox" style="background-color: var(--leaf); color: white; padding: 0 15px;">Cupom</div>
+          <div>
+            <p class="small" style="font-weight:500">` + codigo + `</p>
+            <p class="xsmall muted">Saldo: R$ ` + formattedValue + `</p>
+          </div>
+        </div>
+        <div class="row gap-4">
+          <input type="checkbox" name="cuponsTrocaSelecionados" value="` + codigo + `" style="accent-color: var(--leaf);" checked />
+          <input type="number" class="field" name="valorCupomTroca_` + codigo + `" style="width: 100px; padding: 0.25rem;" value="` + valor.toFixed(2) + `" step="0.01" max="` + valor.toFixed(2) + `" />
+        </div>
+      </div>
+    `;
+    
+    $('#botoesAdicionarPagamento').before(html);
+    $('#modalCupomTroca').hide();
+    $('#selectCupomTrocaModal').val('');
+  });
+
+  $('#btnConfirmarCompra').click(function(e) {
+    e.preventDefault();
+    
+    const textTotal = $('#summaryTotalText').text().replace('R$ ', '').replace(/\./g, '').replace(',', '.');
+    const totalAPagar = parseFloat(textTotal);
+    
+    let somaCartoes = 0;
+    let cartoesMenorQue10 = false;
+    $('input[name="cartoesSelecionados"]:checked').each(function() {
+        const id = $(this).val();
+        let val = parseFloat($('input[name="valorCartao_' + id + '"]').val());
+        if (isNaN(val)) val = 0;
+        somaCartoes += val;
+        if (val < 10) cartoesMenorQue10 = true;
+    });
+    
+    let somaCupons = 0;
+    let todosCuponsEsgotados = true;
+    let valoresCupons = [];
+    $('input[name="cuponsTrocaSelecionados"]:checked').each(function() {
+        const id = $(this).val();
+        const inputValor = $('input[name="valorCupomTroca_' + id + '"]');
+        let val = parseFloat(inputValor.val());
+        if (isNaN(val)) val = 0;
+        let max = parseFloat(inputValor.attr('max'));
+        
+        somaCupons += val;
+        valoresCupons.push(val);
+        
+        if (val < max && val < totalAPagar) todosCuponsEsgotados = false;
+    });
+    
+    const somaTotal = somaCartoes + somaCupons;
+    
+    if (somaTotal < totalAPagar - 0.01) {
+        alert("ERRO: O valor distribuído nos pagamentos (R$ " + somaTotal.toFixed(2).replace('.',',') + ") é inferior ao total da compra (R$ " + totalAPagar.toFixed(2).replace('.',',') + ").");
+        return;
+    }
+    
+    if (somaTotal > totalAPagar + 0.01) {
+        if (somaCartoes > 0) {
+             alert("ERRO: O valor distribuído (R$ " + somaTotal.toFixed(2).replace('.',',') + ") não pode ultrapassar o total da compra (R$ " + totalAPagar.toFixed(2).replace('.',',') + ") quando cartões de crédito são utilizados.");
+             return;
+        } else {
+             let menorCupom = Math.min(...valoresCupons);
+             if (somaCupons - menorCupom >= totalAPagar - 0.01) {
+                 alert("ERRO: Você aplicou cupons de troca desnecessários. Há cupons na sua seleção que se fossem removidos não fariam falta para cobrir o total desta compra.");
+                 return;
+             }
+             
+             let diferenca = somaTotal - totalAPagar;
+             alert("Sucesso! Como o valor dos cupons de troca superou a compra, um novo cupom de troca no valor de R$ " + diferenca.toFixed(2).replace('.',',') + " será gerado para você como troco!");
+        }
+    }
+    
+    if (cartoesMenorQue10) {
+        if (somaCupons === 0) {
+            alert("RN0034: O valor mínimo para pagamento em cartão de crédito é R$ 10,00 por cartão.");
+            return;
+        } else if (!todosCuponsEsgotados) {
+            alert("RN0035: Ao combinar cupons e cartões, é obrigatório utilizar o valor MÁXIMO do cupom de troca antes de permitir um valor no cartão inferior a R$ 10,00.");
+            return;
+        }
+    }
+    
+    const enderecoId = $('input[name="enderecoId"]:checked').val();
+    if (!enderecoId) {
+        alert("Por favor, selecione um endereço de entrega.");
+        return;
+    }
+
+    $.ajax({
+        url: "${pageContext.request.contextPath}/cliente/checkout",
+        type: "POST",
+        data: { enderecoId: enderecoId },
+        success: function() {
+            window.location.href = "${pageContext.request.contextPath}/cliente/pedidos";
+        },
+        error: function(xhr) {
+            alert("Erro ao finalizar pedido: " + xhr.responseText);
+        }
+    });
+  });
+});
+
+function preencherValorMaximoCartao(id) {
+    const textTotal = $('#summaryTotalText').text().replace('R$ ', '').replace(/\./g, '').replace(',', '.');
+    const totalAPagar = parseFloat(textTotal);
+    
+    let somaOutrosCartoes = 0;
+    $('input[name="cartoesSelecionados"]:checked').each(function() {
+        const outroId = $(this).val();
+        if (outroId != id) {
+            let val = parseFloat($('input[name="valorCartao_' + outroId + '"]').val());
+            if (!isNaN(val)) somaOutrosCartoes += val;
+        }
+    });
+    
+    let somaCupons = 0;
+    $('input[name="cuponsTrocaSelecionados"]:checked').each(function() {
+        const outroId = $(this).val();
+        let val = parseFloat($('input[name="valorCupomTroca_' + outroId + '"]').val());
+        if (!isNaN(val)) somaCupons += val;
+    });
+    
+    let restante = totalAPagar - somaOutrosCartoes - somaCupons;
+    
+    if (restante <= 0) {
+        restante = 0;
+        alert("O valor total já foi distribuído nos outros meios de pagamento.");
+    } else if (restante < 10 && somaCupons === 0) {
+        alert("O valor restante a pagar é menor que R$ 10,00 e nenhum cupom de troca foi aplicado. Por regra, o valor mínimo em cartão é R$ 10,00.");
+        restante = 0;
+    }
+    
+    if (restante > 0) {
+        $('input[name="cartoesSelecionados"][value="'+id+'"]').prop('checked', true);
+        $('input[name="valorCartao_'+id+'"]').val(restante.toFixed(2));
+    } else {
+        $('input[name="cartoesSelecionados"][value="'+id+'"]').prop('checked', false);
+        $('input[name="valorCartao_'+id+'"]').val('');
+    }
+}
+</script>
+
+
+
 </body>
 </html>
+

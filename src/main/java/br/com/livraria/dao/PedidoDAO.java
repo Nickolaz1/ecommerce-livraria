@@ -1,0 +1,162 @@
+package br.com.livraria.dao;
+
+import br.com.livraria.dominio.EntidadeDominio;
+import br.com.livraria.dominio.Pedido;
+import br.com.livraria.dominio.ItemPedido;
+import br.com.livraria.dominio.Livro;
+import br.com.livraria.dominio.Cliente;
+import br.com.livraria.util.Conexao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class PedidoDAO implements IDAO {
+
+    @Override
+    public void salvar(EntidadeDominio entidade) {
+        Pedido pedido = (Pedido) entidade;
+        String sqlPedido = "INSERT INTO pedidos (cliente_id, endereco_id, subtotal, frete, total, status) VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlItem = "INSERT INTO itens_pedido (pedido_id, livro_id, quantidade, preco_unitario) VALUES (?, ?, ?, ?)";
+
+        try (Connection conexao = Conexao.getConnection()) {
+            conexao.setAutoCommit(false);
+            
+            try (PreparedStatement stmtPedido = conexao.prepareStatement(sqlPedido, java.sql.Statement.RETURN_GENERATED_KEYS)) {
+                stmtPedido.setInt(1, pedido.getClienteId());
+                stmtPedido.setInt(2, pedido.getEnderecoId());
+                stmtPedido.setBigDecimal(3, pedido.getSubtotal());
+                stmtPedido.setBigDecimal(4, pedido.getFrete());
+                stmtPedido.setBigDecimal(5, pedido.getTotal());
+                stmtPedido.setString(6, pedido.getStatus());
+                
+                stmtPedido.executeUpdate();
+                
+                try (ResultSet rs = stmtPedido.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        pedido.setId(rs.getInt(1));
+                    }
+                }
+                
+                if (pedido.getItens() != null && !pedido.getItens().isEmpty()) {
+                    try (PreparedStatement stmtItem = conexao.prepareStatement(sqlItem)) {
+                        for (ItemPedido item : pedido.getItens()) {
+                            stmtItem.setInt(1, pedido.getId());
+                            stmtItem.setInt(2, item.getLivro().getId());
+                            stmtItem.setInt(3, item.getQuantidade());
+                            stmtItem.setBigDecimal(4, item.getPrecoUnitario());
+                            stmtItem.addBatch();
+                        }
+                        stmtItem.executeBatch();
+                    }
+                }
+                
+                conexao.commit();
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
+            } finally {
+                conexao.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void alterar(EntidadeDominio entidade) {
+    }
+
+    @Override
+    public void excluir(EntidadeDominio entidade) {
+    }
+
+    @Override
+    public List<EntidadeDominio> consultar(EntidadeDominio entidade) {
+        List<EntidadeDominio> pedidos = new ArrayList<>();
+        Pedido filtro = (Pedido) entidade;
+        
+        String sql = "SELECT p.*, c.nome as nome_cliente FROM pedidos p JOIN clientes c ON p.cliente_id = c.id WHERE 1=1";
+        if (filtro.getClienteId() != null) {
+            sql += " AND p.cliente_id = ?";
+        }
+        sql += " ORDER BY p.data_pedido DESC";
+
+        try (Connection conexao = Conexao.getConnection();
+             PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+            int paramCount = 1;
+            if (filtro.getClienteId() != null) {
+                stmt.setInt(paramCount++, filtro.getClienteId());
+            }
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Pedido p = new Pedido();
+                    p.setId(rs.getInt("id"));
+                    p.setClienteId(rs.getInt("cliente_id"));
+                    p.setEnderecoId(rs.getInt("endereco_id"));
+                    p.setSubtotal(rs.getBigDecimal("subtotal"));
+                    p.setFrete(rs.getBigDecimal("frete"));
+                    p.setTotal(rs.getBigDecimal("total"));
+                    p.setStatus(rs.getString("status"));
+                    
+                    Cliente cli = new Cliente();
+                    cli.setId(p.getClienteId());
+                    cli.setNome(rs.getString("nome_cliente"));
+                    p.setCliente(cli);
+                    
+                    java.sql.Timestamp dataTimestamp = rs.getTimestamp("data_pedido");
+                    if (dataTimestamp != null) {
+                        p.setDataPedido(new java.util.Date(dataTimestamp.getTime()));
+                    }
+                    
+                    p.setItens(consultarItens(p.getId(), conexao));
+                    pedidos.add(p);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return pedidos;
+    }
+
+    private List<ItemPedido> consultarItens(Integer pedidoId, Connection conexao) throws SQLException {
+        List<ItemPedido> itens = new ArrayList<>();
+        String sql = "SELECT ip.*, l.titulo FROM itens_pedido ip JOIN livros l ON ip.livro_id = l.id WHERE ip.pedido_id = ?";
+        
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setInt(1, pedidoId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    ItemPedido item = new ItemPedido();
+                    item.setId(rs.getInt("id"));
+                    item.setPedidoId(rs.getInt("pedido_id"));
+                    item.setQuantidade(rs.getInt("quantidade"));
+                    item.setPrecoUnitario(rs.getBigDecimal("preco_unitario"));
+                    
+                    Livro livro = new Livro();
+                    livro.setId(rs.getInt("livro_id"));
+                    livro.setTitulo(rs.getString("titulo"));
+                    item.setLivro(livro);
+                    
+                    itens.add(item);
+                }
+            }
+        }
+        return itens;
+    }
+
+    public EntidadeDominio consultarPorId(int id) {
+        Pedido filtro = new Pedido();
+        filtro.setId(id);
+        List<EntidadeDominio> resultados = consultar(filtro);
+        if (resultados != null && !resultados.isEmpty()) {
+            return resultados.get(0);
+        }
+        return null;
+    }
+}

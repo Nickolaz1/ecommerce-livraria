@@ -236,7 +236,7 @@ public class ClienteDAO implements IDAO {
                     c.setCpf(rs.getString("cpf"));
                     c.setRanking(rs.getInt("ranking"));
                     c.setAtivo(rs.getBoolean("ativo"));
-                    clientes.add(c);
+                    System.out.println("Encontrado: " + c.getId()); clientes.add(c);
                 }
             }
         } catch (SQLException e) {

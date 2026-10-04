@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <!doctype html>
@@ -64,14 +64,6 @@
         </c:otherwise>
       </c:choose>
 
-      <div class="dashed-box">
-        <p class="small" style="font-weight:500;margin-bottom:.75rem">Cupom de troca ou promocional</p>
-        <div class="row gap-2">
-          <input class="field field-card" type="text" placeholder="CÓDIGO DO CUPOM" />
-          <button class="btn btn-dark" style="padding:.5rem 1.5rem">Aplicar</button>
-        </div>
-        <p class="small muted" style="margin-top:.75rem">Você também pode <a class="link-leaf" href="${pageContext.request.contextPath}/cliente/cupons">escolher um cupom disponível</a> na sua lista.</p>
-      </div>
     </div>
 
     <aside class="summary">

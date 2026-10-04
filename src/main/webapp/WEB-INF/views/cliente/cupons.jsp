@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -20,52 +21,35 @@
   <p class="page-sub">Cupons promocionais e cupons gerados a partir de trocas aprovadas.</p>
 
   <div class="grid grid-2 mt-12" style="gap:1.5rem">
-    <div class="coupon">
-      <div class="between start">
-        <div><p class="code">TROCA10</p><p class="xsmall muted" style="text-transform:uppercase;letter-spacing:.15em;margin-top:.25rem">Cupom de Troca</p></div>
-        <span class="status-badge status-entregue">Disponível</span>
+        <c:forEach var="cupom" items="${cupons}">
+      <div class="coupon ${cupom.usado ? 'used' : ''}">
+        <div class="between start">
+          <div><p class="code">${cupom.codigo}</p><p class="xsmall muted" style="text-transform:uppercase;letter-spacing:.15em;margin-top:.25rem">${cupom.tipo}</p></div>
+          <span class="status-badge ${cupom.usado ? 'status-cancelado' : 'status-entregue'}">${cupom.usado ? 'Utilizado' : 'Disponível'}</span>
+        </div>
+        <p class="serif" style="font-size:1.5rem;margin-top:1.5rem">
+          <c:choose>
+            <c:when test="${cupom.tipoDesconto == 'PORCENTAGEM'}">
+              <fmt:formatNumber value="${cupom.valor}" pattern="#,##0" />% de desconto
+            </c:when>
+            <c:otherwise>
+              R$ <fmt:formatNumber value="${cupom.valor}" pattern="#,##0.00" />
+            </c:otherwise>
+          </c:choose>
+        </p>
+        <div class="between" style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
+          <c:choose>
+            <c:when test="${cupom.usado}">
+              <span class="small muted">Utilizado</span>
+            </c:when>
+            <c:otherwise>
+              <span class="small muted">Válido até <fmt:formatDate value="${cupom.validade}" pattern="dd/MM/yyyy" /></span>
+              <a class="small link-leaf" href="${pageContext.request.contextPath}/cliente/carrinho">Usar no carrinho</a>
+            </c:otherwise>
+          </c:choose>
+        </div>
       </div>
-      <p class="serif" style="font-size:1.5rem;margin-top:1.5rem">R$ 25,09</p>
-      <div class="between" style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
-        <span class="small muted">Válido até 30/11/2026</span>
-        <a class="small link-leaf" href="${pageContext.request.contextPath}/cliente/carrinho">Usar no carrinho</a>
-      </div>
-    </div>
-
-    <div class="coupon">
-      <div class="between start">
-        <div><p class="code">BEMVINDO10</p><p class="xsmall muted" style="text-transform:uppercase;letter-spacing:.15em;margin-top:.25rem">Promocional</p></div>
-        <span class="status-badge status-entregue">Disponível</span>
-      </div>
-      <p class="serif" style="font-size:1.5rem;margin-top:1.5rem">10% de desconto</p>
-      <div class="between" style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
-        <span class="small muted">Válido até 31/12/2026</span>
-        <a class="small link-leaf" href="${pageContext.request.contextPath}/cliente/carrinho">Usar no carrinho</a>
-      </div>
-    </div>
-
-    <div class="coupon">
-      <div class="between start">
-        <div><p class="code">LEITORFIEL</p><p class="xsmall muted" style="text-transform:uppercase;letter-spacing:.15em;margin-top:.25rem">Promocional</p></div>
-        <span class="status-badge status-entregue">Disponível</span>
-      </div>
-      <p class="serif" style="font-size:1.5rem;margin-top:1.5rem">R$ 15,00</p>
-      <div class="between" style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
-        <span class="small muted">Válido até 15/10/2026</span>
-        <a class="small link-leaf" href="${pageContext.request.contextPath}/cliente/carrinho">Usar no carrinho</a>
-      </div>
-    </div>
-
-    <div class="coupon used">
-      <div class="between start">
-        <div><p class="code">TROCA03</p><p class="xsmall muted" style="text-transform:uppercase;letter-spacing:.15em;margin-top:.25rem">Cupom de Troca</p></div>
-        <span class="status-badge status-cancelado">Utilizado</span>
-      </div>
-      <p class="serif" style="font-size:1.5rem;margin-top:1.5rem">R$ 45,00</p>
-      <div class="between" style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
-        <span class="small muted">Utilizado em 28/07/2026</span>
-      </div>
-    </div>
+    </c:forEach>
   </div>
 </main>
 
@@ -75,3 +59,5 @@
 <script src="${pageContext.request.contextPath}/js/app.js"></script>
 </body>
 </html>
+
+
