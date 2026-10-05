@@ -1,0 +1,29 @@
+Explicação do calculo do Frete:
+
+1. Taxa de Manuseio (Fixa): R$ 10,00 (cobre embalagem e logística interna).
+2. Fator Peso/Volume: R$ 2,50 multiplicado pela quantidade total de livros no carrinho.
+3. Fator Regional: Baseado na UF (Estado) do endereço selecionado:
+   - Sudeste (SP, RJ, MG, ES): Isento de taxa extra (R$ 0,00) ou valor baixo.
+   - Sul (PR, SC, RS) / Centro-Oeste: Acréscimo de R$ 15,00.
+   - Norte / Nordeste: Acréscimo de R$ 30,00.
+
+Ordem dos testes automatizados:
+
+1 - Inclusão de mais de um livro no carrinho e alteração da quantidade de itens.
+./mvnw test -Dtest=CarrinhoTest
+
+2 - Uma compra com endereço e cartão previamente cadastrados.
+./mvnw test -Dtest=CheckoutTest
+
+3 - Uma compra com novo endereço e novo cartão cadastrados durante o processo, incorporados ao perfil do cliente.
+./mvnw test -Dtest=CheckoutNovoEnderecoCartaoTest
+
+4 - Pagamento com mais de um cartão de crédito, respeitando o valor mínimo de cada cartão.
+./mvnw test -Dtest=CheckoutMultiplosCartoesTest
+./mvnw test -Dtest=CheckoutErroCartaoMenorDezTest
+
+5 - Pagamento com cartão de crédito e cupons, incluindo o caso de valor inferior a R$ 10,00 no cartão previsto na RN0035.
+./mvnw test -Dtest=CheckoutCupomTrocaTest
+
+6 - Uso de cupons cujo valor supere o da compra, com a emissão de cupom de troca para a diferença.
+./mvnw test -Dtest=CheckoutTrocoCupomTest

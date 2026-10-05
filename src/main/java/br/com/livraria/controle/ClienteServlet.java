@@ -120,7 +120,20 @@ public class ClienteServlet extends HttpServlet {
                 } else {
                     resp.sendRedirect(req.getContextPath() + "/cliente/conta");
                 }
-            } catch (Exception e) { e.printStackTrace(); }
+            } catch (Exception e) { 
+                e.printStackTrace(); 
+                try {
+                    String cidStr = req.getParameter("cid");
+                    String origin = req.getParameter("origin");
+                    if ("admin".equals(origin)) {
+                        resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + cidStr + "&erro=true&msg=" + java.net.URLEncoder.encode("Não é possível excluir um endereço que possui pedidos vinculados.", "UTF-8"));
+                    } else {
+                        resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Não é possível excluir um endereço que possui pedidos vinculados.", "UTF-8"));
+                    }
+                } catch(Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
         } else if (path.equals("/cliente/excluir_cartao")) {
             try {
                 int id = Integer.parseInt(req.getParameter("id"));
