@@ -1,11 +1,13 @@
 package br.com.livraria.test;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Order;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
+@Order(2)
 public class CheckoutTest extends BaseTest {
 
     @Test

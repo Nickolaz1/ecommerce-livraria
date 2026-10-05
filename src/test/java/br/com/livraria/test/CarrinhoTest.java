@@ -1,6 +1,7 @@
 package br.com.livraria.test;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Order;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
@@ -8,6 +9,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@Order(1)
 public class CarrinhoTest extends BaseTest {
 
     @Test
