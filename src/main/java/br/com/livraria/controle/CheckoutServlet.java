@@ -4,6 +4,7 @@ import br.com.livraria.dao.BloqueioEstoqueDAO;
 import br.com.livraria.dao.ClienteDAO;
 import br.com.livraria.dao.CupomDAO;
 import br.com.livraria.dao.LivroDAO;
+import br.com.livraria.dao.NotificacaoDAO;
 import br.com.livraria.dao.PedidoDAO;
 import br.com.livraria.dominio.Carrinho;
 import br.com.livraria.dominio.CartaoCredito;
@@ -13,6 +14,7 @@ import br.com.livraria.dominio.EntidadeDominio;
 import br.com.livraria.dominio.ItemCarrinho;
 import br.com.livraria.dominio.ItemPedido;
 import br.com.livraria.dominio.Livro;
+import br.com.livraria.dominio.Notificacao;
 import br.com.livraria.dominio.Pedido;
 
 import javax.servlet.ServletException;
@@ -108,7 +110,8 @@ public class CheckoutServlet extends HttpServlet {
             String[] cartoesSelecionados = req.getParameterValues("cartoesSelecionados");
             String[] cuponsTrocaSelecionados = req.getParameterValues("cuponsTrocaSelecionados");
 
-            double totalCompra = carrinho.getTotal();
+            double subtotal = carrinho.getSubtotal();
+            double frete = carrinho.getFrete() != null ? carrinho.getFrete() : 0.0;
             double descontoPromo = 0.0;
             double somaCupons = 0.0;
             double somaCartoes = 0.0;
@@ -120,15 +123,16 @@ public class CheckoutServlet extends HttpServlet {
                     throw new Exception("Cupom promocional inválido ou já utilizado.");
                 }
                 if ("PORCENTAGEM".equalsIgnoreCase(promo.getTipoDesconto())) {
-                    descontoPromo = totalCompra * (promo.getValor() / 100.0);
+                    descontoPromo = subtotal * (promo.getValor() / 100.0);
                 } else {
                     descontoPromo = promo.getValor();
                 }
-                if (descontoPromo > totalCompra) {
-                    descontoPromo = totalCompra;
+                if (descontoPromo > subtotal) {
+                    descontoPromo = subtotal;
                 }
-                totalCompra = Math.max(0.0, totalCompra - descontoPromo);
             }
+
+            double totalCompra = Math.max(0.0, subtotal - descontoPromo) + frete;
 
             // Validação de Cupons de Troca
             List<Cupom> cuponsTrocaUsados = new ArrayList<>();
@@ -218,6 +222,15 @@ public class CheckoutServlet extends HttpServlet {
             pedidoDAO.atualizarStatus(pedido.getId(), statusFinal);
             pedido.setStatus(statusFinal);
             br.com.livraria.util.LogTransacaoUtil.registrar("SISTEMA_OPERADORA", "UPDATE", "Pedido", "Pedido #" + pedido.getId() + " alterado de EM_PROCESSAMENTO para " + statusFinal);
+
+            if ("REPROVADA".equals(statusFinal)) {
+                NotificacaoDAO notifDAO = new NotificacaoDAO();
+                notifDAO.salvar(new Notificacao(
+                    clienteId,
+                    "Compra Reprovada",
+                    "A sua compra referente ao pedido #" + pedido.getId() + " foi reprovada pela operadora de cartão de crédito."
+                ));
+            }
 
             // 5. Se a compra foi APROVADA: baixa de estoque e consumo de cupons (RF0053, RN0028)
             if ("APROVADA".equals(statusFinal)) {

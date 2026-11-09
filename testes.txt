@@ -1,0 +1,75 @@
+==================================================================================
+ROTEIRO DE TESTES AUTOMATIZADOS (SELENIUM WEBDRIVER)
+==================================================================================
+
+----------------------------------------------------------------------------------
+PRIMEIRA ETAPA: GERENCIAR VENDAS ELETRÔNICAS
+----------------------------------------------------------------------------------
+
+1 - Inclusão de mais de um livro no carrinho e alteração da quantidade de itens:
+./mvnw test -Dtest=CarrinhoTest
+
+2 - Uma compra com endereço e cartão previamente cadastrados:
+./mvnw test -Dtest=CheckoutTest
+
+3 - Uma compra com novo endereço e novo cartão cadastrados durante o processo, incorporados ao perfil do cliente:
+./mvnw test -Dtest=CheckoutNovoEnderecoCartaoTest
+
+4 - Pagamento com mais de um cartão de crédito, respeitando o valor mínimo de cada cartão:
+./mvnw test -Dtest=CheckoutMultiplosCartoesTest
+./mvnw test -Dtest=CheckoutErroCartaoMenorDezTest
+
+5 - Pagamento com cartão de crédito e cupons, incluindo o caso de valor inferior a R$ 10,00 no cartão previsto na RN0035:
+./mvnw test -Dtest=CheckoutCupomTrocaTest
+
+6 - Uso de cupons cujo valor supere o da compra, com a emissão de cupom de troca para a diferença:
+./mvnw test -Dtest=CheckoutTrocoCupomTest
+
+7 - Compra REPROVADA, com itens desbloqueados e sem baixa de estoque:
+./mvnw test -Dtest=CompraReprovadaSemBaixaEstoqueTest
+
+8 - Expiração do bloqueio no carrinho, com remoção dos itens e desativação do botão de compra:
+./mvnw test -Dtest=ExpiracaoBloqueioCarrinhoTest
+
+9 - Fluxo do administrador: APROVADA, EM TRANSPORTE, ENTREGUE:
+./mvnw test -Dtest=FluxoStatusAdminTest
+
+10 - Tentativa de solicitar a troca de um pedido que não está ENTREGUE (deve ser bloqueada):
+./mvnw test -Dtest=BloqueioTrocaPedidoNaoEntregueTest
+
+11 - Troca de um item de um pedido e troca de uma compra inteira:
+./mvnw test -Dtest=TrocaItemECompraInteiraTest
+
+12 - Fluxo da troca: solicitação, visualização pelo administrador, autorização com notificação ao cliente, confirmação do recebimento, emissão do cupom e reentrada no estoque:
+./mvnw test -Dtest=FluxoCompletoTrocaTest
+
+13 - Uso do cupom de troca gerado em uma nova compra:
+./mvnw test -Dtest=UsoCupomTrocaGeradoTest
+
+----------------------------------------------------------------------------------
+SEGUNDA ETAPA: ANÁLISE DE VENDAS (GRÁFICO DE LINHAS POR CATEGORIA)
+----------------------------------------------------------------------------------
+
+14 - Consulta de uma categoria em um período válido, com valores mensais iguais à soma das vendas ENTREGUE registradas na base:
+./mvnw test -Dtest=ConsultaCategoriaValoresEntregueTest
+
+15 - Comparação entre duas ou mais categorias no período:
+./mvnw test -Dtest=ComparacaoMultiplasCategoriasTest
+
+16 - Apresentação do resultado em gráfico de linhas, com valores em reais agrupados por mês:
+./mvnw test -Dtest=ApresentacaoGraficoLinhasMensalTest
+
+17 - Alteração da data de início ou de fim resultando em um novo resultado no gráfico:
+./mvnw test -Dtest=AlteracaoPeriodoAtualizaGraficoTest
+
+18 - Compra com status diferente de ENTREGUE não contabilizada no gráfico:
+./mvnw test -Dtest=ComprasNaoEntreguesDesconsideradasTest
+
+19 - Compra que passa a ENTREGUE dentro do período refletida na consulta seguinte:
+./mvnw test -Dtest=AtualizacaoDinamicaAposEntregueTest
+
+20 - Acesso ao gráfico permitido ao administrador e negado a outros perfis:
+./mvnw test -Dtest=RestricaoAcessoGraficoTest
+
+21 - Tempo de resposta da consulta de até 1 segundo:
+./mvnw test -Dtest=TempoRespostaConsultaInferiorUmSegundoTest

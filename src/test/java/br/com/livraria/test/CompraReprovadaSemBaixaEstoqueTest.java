@@ -55,7 +55,17 @@ public class CompraReprovadaSemBaixaEstoqueTest extends BaseTest {
 
         // 6. Confirma o pagamento
         driver.findElement(By.id("btnConfirmarCompra")).click();
-        Thread.sleep(4000);
+        Thread.sleep(2500);
+
+        // Valida que a mensagem de erro de compra reprovada pela operadora aparece e confirma
+        try {
+            org.openqa.selenium.Alert alert = driver.switchTo().alert();
+            String alertText = alert.getText();
+            assertTrue(alertText.toLowerCase().contains("reprovad"), "Deveria exibir mensagem de erro informando a reprovação pela operadora.");
+            alert.accept();
+            Thread.sleep(2500);
+        } catch (org.openqa.selenium.NoAlertPresentException ignored) {
+        }
 
         // 7. Valida se foi redirecionado para a tela de pedidos
         assertTrue(driver.getCurrentUrl().contains("/cliente/pedidos"), "Deveria redirecionar para Meus Pedidos.");

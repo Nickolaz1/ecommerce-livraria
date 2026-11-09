@@ -90,13 +90,13 @@
       <c:forEach var="item" items="${sessionScope.carrinho.itens}">
           <div class="line"><span class="muted">${item.livro.titulo} (${item.quantidade}x)</span><span>R$ <fmt:formatNumber value="${item.subtotal}" pattern="#,##0.00" /></span></div>
       </c:forEach>
-      <div class="line" style="border-top:1px solid var(--border);padding-top:1rem"><span class="muted">Subtotal</span><span class="cart-subtotal-val">R$ <fmt:formatNumber value="${sessionScope.carrinho.subtotal}" pattern="#,##0.00" /></span></div>
-      <div class="line"><span class="muted">Frete</span><span class="frete-val">A calcular</span></div>
+      <div class="line" style="border-top:1px solid var(--border);padding-top:1rem"><span class="muted">Subtotal</span><span class="cart-subtotal-val" id="summarySubtotalText" data-subtotal="${sessionScope.carrinho.subtotal}">R$ <fmt:formatNumber value="${sessionScope.carrinho.subtotal}" pattern="#,##0.00" /></span></div>
+      <div class="line"><span class="muted">Frete</span><span class="frete-val" id="summaryFreteText" data-frete="${sessionScope.carrinho.frete != null ? sessionScope.carrinho.frete : 0}">A calcular</span></div>
       <div id="linhaDesconto" class="line" style="display:none; color: var(--leaf); font-weight: 500;">
         <span>Desconto Promocional</span>
         <span id="valorDescontoTexto">- R$ 0,00</span>
       </div>
-      <div class="total"><span>Total</span><span class="cart-total-val" id="summaryTotalText" data-base="${sessionScope.carrinho.total}">R$ <fmt:formatNumber value="${sessionScope.carrinho.total}" pattern="#,##0.00" /></span></div>
+      <div class="total"><span>Total</span><span class="cart-total-val" id="summaryTotalText">R$ <fmt:formatNumber value="${sessionScope.carrinho.total}" pattern="#,##0.00" /></span></div>
       <div class="xsmall muted" style="margin-top:1rem;margin-bottom:2rem;">
         <p>Valores podem ser divididos em múltiplos cartões.</p>
       </div>
@@ -319,7 +319,46 @@
 <div id="chat-fab"></div>
 <div id="site-footer"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="${pageContext.request.contextPath}/js/app.js?v=6"></script>
+<script>
+window.recalcularResumoCheckout = function(novoFreteNum) {
+    var subtotal = parseFloat($('#summarySubtotalText').attr('data-subtotal')) || 0;
+    
+    var frete = 0;
+    if (novoFreteNum !== undefined && !isNaN(novoFreteNum)) {
+        frete = parseFloat(novoFreteNum);
+        $('#summaryFreteText').attr('data-frete', frete);
+    } else {
+        frete = parseFloat($('#summaryFreteText').attr('data-frete')) || 0;
+    }
+    
+    var option = $('#selectCupomPromocional').find('option:selected');
+    var cupomCodigo = option.val();
+    var desconto = 0;
+    
+    if (cupomCodigo && $('#linhaDesconto').is(':visible')) {
+        var valor = parseFloat(option.data('valor')) || 0;
+        var tipo = option.data('tipo');
+        
+        if (tipo === 'PORCENTAGEM') {
+            desconto = subtotal * (valor / 100);
+        } else {
+            desconto = valor;
+        }
+        if (desconto > subtotal) {
+            desconto = subtotal;
+        }
+        $('#valorDescontoTexto').text('- R$ ' + desconto.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+    } else {
+        $('#linhaDesconto').hide();
+    }
+    
+    var valorLivroAbatido = Math.max(0, subtotal - desconto);
+    var totalComFrete = valorLivroAbatido + frete;
+    
+    $('#summaryTotalText').text('R$ ' + totalComFrete.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+};
+</script>
+<script src="${pageContext.request.contextPath}/js/app.js?v=7"></script>
 
 <script>
 $(document).ready(function() {
@@ -334,31 +373,13 @@ $(document).ready(function() {
 
   $('#btnAplicarCupom').click(function() {
     const option = $('#selectCupomPromocional').find('option:selected');
-    const base = parseFloat($('#summaryTotalText').data('base'));
-    
     if (!option.val()) {
       $('#linhaDesconto').hide();
-      $('#summaryTotalText').text('R$ ' + base.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+      window.recalcularResumoCheckout();
       return;
     }
-
-    const valor = parseFloat(option.data('valor'));
-    const tipo = option.data('tipo');
-    
-    let desconto = 0;
-    if (tipo === 'PORCENTAGEM') {
-      desconto = base * (valor / 100);
-    } else {
-      desconto = valor;
-    }
-
-    if (desconto > base) desconto = base;
-    
-    let novoTotal = base - desconto;
-    
-    $('#valorDescontoTexto').text('- R$ ' + desconto.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
     $('#linhaDesconto').show();
-    $('#summaryTotalText').text('R$ ' + novoTotal.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+    window.recalcularResumoCheckout();
   });
 
   $('#btnConfirmarCupomTroca').click(function() {
@@ -500,6 +521,15 @@ $(document).ready(function() {
         data: postData,
         traditional: true,
         success: function(resp) {
+            var data = resp;
+            if (typeof resp === 'string') {
+                try {
+                    data = JSON.parse(resp);
+                } catch(e) {}
+            }
+            if (data && data.status === "REPROVADA") {
+                alert(data.mensagem || "Compra reprovada pela operadora de cartão de crédito.");
+            }
             window.location.href = "${pageContext.request.contextPath}/cliente/pedidos";
         },
         error: function(xhr) {

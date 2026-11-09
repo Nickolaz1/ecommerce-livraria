@@ -142,11 +142,6 @@ $(function () {
     $val.text(n);
   });
 
-  $(document).on("click", ".addr", function () {
-    $(".addr").removeClass("selected");
-    $(this).addClass("selected").find('input[type="radio"]').prop("checked", true);
-  });
-
   $(document).on("click", ".chat-send", function () {
     var $input = $(".chat-input input");
     var txt = $.trim($input.val());
@@ -344,19 +339,41 @@ $(function() {
     if ($selecionado.length === 0) return;
     
     var estado = $selecionado.attr("data-estado");
+    var basePath = window.location.pathname.substring(0, window.location.pathname.indexOf("/cliente/"));
+    var urlFrete = (basePath ? basePath : "") + "/cliente/carrinho/calcular_frete";
     
     $.ajax({
       type: "POST",
-      url: "/cliente/carrinho/calcular_frete",
+      url: urlFrete,
       data: { estado: estado },
       dataType: "json",
       success: function(data) {
-                $(".frete-val").text(data.valorFrete);
+        $(".frete-val").text(data.valorFrete);
         $(".cart-subtotal-val").text(data.subTotal);
-        $(".cart-total-val").text(data.cartTotal);
+        
+        var freteNum = (data.freteNum !== undefined) ? data.freteNum : parseFloat(data.valorFrete.replace(/[^\d,]/g, '').replace(',', '.'));
+        if ($("#summaryFreteText").length) {
+          $("#summaryFreteText").attr("data-frete", freteNum);
+        }
+        
+        if (typeof window.recalcularResumoCheckout === "function") {
+          window.recalcularResumoCheckout(freteNum);
+        } else {
+          $(".cart-total-val").text(data.cartTotal);
+        }
       }
     });
   }
+
+  $(document).on("click", ".addr", function (e) {
+    $(".addr").removeClass("selected");
+    var $label = $(this).addClass("selected");
+    var $radio = $label.find('input[type="radio"]');
+    if (!$(e.target).is('input[type="radio"]')) {
+      $radio.prop("checked", true);
+    }
+    atualizarFrete();
+  });
 
   $(document).on("change", "input[name='enderecoId']", function() {
     atualizarFrete();

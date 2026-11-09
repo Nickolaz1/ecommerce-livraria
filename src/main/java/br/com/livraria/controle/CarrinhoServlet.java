@@ -244,9 +244,12 @@ public class CarrinhoServlet extends HttpServlet {
 
             java.util.Locale ptBR = new java.util.Locale("pt", "BR");
             String freteFormatado = String.format(ptBR, "R$ %,.2f", valorFrete);
+            String subtotalFormatado = String.format(ptBR, "R$ %,.2f", carrinho.getSubtotal());
             String totalFormatado = String.format(ptBR, "R$ %,.2f", carrinho.getTotal());
 
-            resp.getWriter().write(String.format("{\"valorFrete\": \"%s\", \"cartTotal\": \"%s\"}", freteFormatado, totalFormatado));
+            resp.getWriter().write(String.format(java.util.Locale.US,
+                "{\"valorFrete\": \"%s\", \"freteNum\": %.2f, \"subTotal\": \"%s\", \"subTotalNum\": %.2f, \"cartTotal\": \"%s\", \"cartTotalNum\": %.2f}",
+                freteFormatado, valorFrete, subtotalFormatado, carrinho.getSubtotal(), totalFormatado, carrinho.getTotal()));
         } catch (Exception e) {
             e.printStackTrace();
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
