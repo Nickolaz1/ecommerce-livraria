@@ -38,6 +38,9 @@
           <p class="cat">${livro.categorias[0].nome}</p>
           <h4>${livro.titulo}</h4>
           <p class="small muted">${livro.autor.nome}</p>
+          <p class="xsmall muted" style="margin-top:0.25rem;">
+            Estoque disponível: <strong class="estoque-val" data-livro-id="${livro.id}" style="color:var(--leaf);">${livro.quantidadeEmEstoque} un.</strong>
+          </p>
           <form action="${pageContext.request.contextPath}/cliente/carrinho/adicionar" method="POST" class="between" style="margin-top:.5rem">
             <input type="hidden" name="livroId" value="${livro.id}">
             <div class="row gap-2" style="align-items: center">

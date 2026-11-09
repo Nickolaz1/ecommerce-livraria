@@ -19,7 +19,7 @@ public class PedidoDAO implements IDAO {
     @Override
     public void salvar(EntidadeDominio entidade) {
         Pedido pedido = (Pedido) entidade;
-        String sqlPedido = "INSERT INTO pedidos (cliente_id, endereco_id, subtotal, frete, total, status) VALUES (?, ?, ?, ?, ?, ?)";
+        String sqlPedido = "INSERT INTO pedidos (cliente_id, endereco_id, subtotal, frete, total, status, data_pedido) VALUES (?, ?, ?, ?, ?, ?, ?)";
         String sqlItem = "INSERT INTO itens_pedido (pedido_id, livro_id, quantidade, preco_unitario) VALUES (?, ?, ?, ?)";
 
         try (Connection conexao = Conexao.getConnection()) {
@@ -32,6 +32,11 @@ public class PedidoDAO implements IDAO {
                 stmtPedido.setBigDecimal(4, pedido.getFrete());
                 stmtPedido.setBigDecimal(5, pedido.getTotal());
                 stmtPedido.setString(6, pedido.getStatus());
+                if (pedido.getDataPedido() != null) {
+                    stmtPedido.setTimestamp(7, new java.sql.Timestamp(pedido.getDataPedido().getTime()));
+                } else {
+                    stmtPedido.setTimestamp(7, new java.sql.Timestamp(System.currentTimeMillis()));
+                }
                 
                 stmtPedido.executeUpdate();
                 
@@ -68,55 +73,75 @@ public class PedidoDAO implements IDAO {
 
     @Override
     public void alterar(EntidadeDominio entidade) {
+        Pedido pedido = (Pedido) entidade;
+        if (pedido.getId() != null && pedido.getStatus() != null) {
+            atualizarStatus(pedido.getId(), pedido.getStatus());
+        }
+    }
+
+    public boolean atualizarStatus(int pedidoId, String novoStatus) {
+        String sql = "UPDATE pedidos SET status = ? WHERE id = ?";
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, novoStatus);
+            stmt.setInt(2, pedidoId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
-    public void excluir(EntidadeDominio entidade) {
-    }
+    public void excluir(EntidadeDominio entidade) {}
 
     @Override
     public List<EntidadeDominio> consultar(EntidadeDominio entidade) {
         List<EntidadeDominio> pedidos = new ArrayList<>();
         Pedido filtro = (Pedido) entidade;
         
-        String sql = "SELECT p.*, c.nome as nome_cliente FROM pedidos p JOIN clientes c ON p.cliente_id = c.id WHERE 1=1";
-        if (filtro.getClienteId() != null) {
-            sql += " AND p.cliente_id = ?";
+        StringBuilder sql = new StringBuilder("SELECT p.*, c.nome as nome_cliente FROM pedidos p JOIN clientes c ON p.cliente_id = c.id WHERE 1=1");
+        
+        if (filtro != null) {
+            if (filtro.getId() != null) {
+                sql.append(" AND p.id = ").append(filtro.getId());
+            }
+            if (filtro.getClienteId() != null) {
+                sql.append(" AND p.cliente_id = ").append(filtro.getClienteId());
+            }
+            if (filtro.getStatus() != null && !filtro.getStatus().trim().isEmpty() && !filtro.getStatus().equalsIgnoreCase("Todos")) {
+                sql.append(" AND p.status = '").append(filtro.getStatus().trim()).append("'");
+            }
         }
-        sql += " ORDER BY p.data_pedido DESC";
+        
+        sql.append(" ORDER BY p.data_pedido DESC");
 
         try (Connection conexao = Conexao.getConnection();
-             PreparedStatement stmt = conexao.prepareStatement(sql)) {
+             PreparedStatement stmt = conexao.prepareStatement(sql.toString());
+             ResultSet rs = stmt.executeQuery()) {
 
-            int paramCount = 1;
-            if (filtro.getClienteId() != null) {
-                stmt.setInt(paramCount++, filtro.getClienteId());
-            }
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    Pedido p = new Pedido();
-                    p.setId(rs.getInt("id"));
-                    p.setClienteId(rs.getInt("cliente_id"));
-                    p.setEnderecoId(rs.getInt("endereco_id"));
-                    p.setSubtotal(rs.getBigDecimal("subtotal"));
-                    p.setFrete(rs.getBigDecimal("frete"));
-                    p.setTotal(rs.getBigDecimal("total"));
-                    p.setStatus(rs.getString("status"));
-                    
-                    Cliente cli = new Cliente();
-                    cli.setId(p.getClienteId());
-                    cli.setNome(rs.getString("nome_cliente"));
-                    p.setCliente(cli);
-                    
-                    java.sql.Timestamp dataTimestamp = rs.getTimestamp("data_pedido");
-                    if (dataTimestamp != null) {
-                        p.setDataPedido(new java.util.Date(dataTimestamp.getTime()));
-                    }
-                    
-                    p.setItens(consultarItens(p.getId(), conexao));
-                    pedidos.add(p);
+            while (rs.next()) {
+                Pedido p = new Pedido();
+                p.setId(rs.getInt("id"));
+                p.setClienteId(rs.getInt("cliente_id"));
+                p.setEnderecoId(rs.getInt("endereco_id"));
+                p.setSubtotal(rs.getBigDecimal("subtotal"));
+                p.setFrete(rs.getBigDecimal("frete"));
+                p.setTotal(rs.getBigDecimal("total"));
+                p.setStatus(rs.getString("status"));
+                
+                Cliente cli = new Cliente();
+                cli.setId(p.getClienteId());
+                cli.setNome(rs.getString("nome_cliente"));
+                p.setCliente(cli);
+                
+                java.sql.Timestamp dataTimestamp = rs.getTimestamp("data_pedido");
+                if (dataTimestamp != null) {
+                    p.setDataPedido(new java.util.Date(dataTimestamp.getTime()));
                 }
+                
+                p.setItens(consultarItens(p.getId(), conexao));
+                pedidos.add(p);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -150,12 +175,12 @@ public class PedidoDAO implements IDAO {
         return itens;
     }
 
-    public EntidadeDominio consultarPorId(int id) {
+    public Pedido consultarPorId(int id) {
         Pedido filtro = new Pedido();
         filtro.setId(id);
         List<EntidadeDominio> resultados = consultar(filtro);
         if (resultados != null && !resultados.isEmpty()) {
-            return resultados.get(0);
+            return (Pedido) resultados.get(0);
         }
         return null;
     }

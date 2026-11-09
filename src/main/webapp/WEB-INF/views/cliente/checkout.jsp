@@ -101,6 +101,10 @@
         <p>Valores podem ser divididos em múltiplos cartões.</p>
       </div>
       <button type="button" id="btnConfirmarCompra" class="btn btn-clay btn-lg" style="margin-top:2rem; width: 100%;">Confirmar Pagamento</button>
+      <label class="xsmall muted row gap-2" style="margin-top:0.75rem; justify-content:center; cursor:pointer;">
+        <input type="checkbox" id="simularReprovacaoPagamento" style="accent-color:#dc2626;" />
+        <span>Simular reprovação pela operadora</span>
+      </label>
     </div>
   </div>
 </main>
@@ -445,12 +449,14 @@ $(document).ready(function() {
         }
     }
     
+    const temCupomPromocional = $('#linhaDesconto').is(':visible') && $('#selectCupomPromocional').val() !== '';
+
     if (cartoesMenorQue10) {
-        if (somaCupons === 0) {
-            alert("RN0034: O valor mínimo para pagamento em cartão de crédito é R$ 10,00 por cartão.");
+        if (somaCupons === 0 && !temCupomPromocional) {
+            alert("O valor mínimo para pagamento em cartão de crédito é R$ 10,00 por cartão.");
             return;
-        } else if (!todosCuponsEsgotados) {
-            alert("RN0035: Ao combinar cupons e cartões, é obrigatório utilizar o valor MÁXIMO do cupom de troca antes de permitir um valor no cartão inferior a R$ 10,00.");
+        } else if (somaCupons > 0 && !todosCuponsEsgotados) {
+            alert("Ao combinar cupons e cartões, é obrigatório utilizar o valor máximo do cupom de troca antes de permitir um valor no cartão inferior a R$ 10,00.");
             return;
         }
     }
@@ -461,11 +467,39 @@ $(document).ready(function() {
         return;
     }
 
+    var postData = {
+        enderecoId: enderecoId,
+        cupomPromocional: $('#selectCupomPromocional').val()
+    };
+    var cartoesArr = [];
+    $('input[name="cartoesSelecionados"]:checked').each(function() {
+        var cid = $(this).val();
+        cartoesArr.push(cid);
+        postData['valorCartao_' + cid] = $('input[name="valorCartao_' + cid + '"]').val();
+    });
+    if (cartoesArr.length > 0) {
+        postData['cartoesSelecionados'] = cartoesArr;
+    }
+
+    var cuponsArr = [];
+    $('input[name="cuponsTrocaSelecionados"]:checked').each(function() {
+        var ccod = $(this).val();
+        cuponsArr.push(ccod);
+    });
+    if (cuponsArr.length > 0) {
+        postData['cuponsTrocaSelecionados'] = cuponsArr;
+    }
+
+    if ($('#simularReprovacaoPagamento').is(':checked') || window.simularReprovacao === true) {
+        postData['reprovarPagamento'] = 'true';
+    }
+
     $.ajax({
         url: "${pageContext.request.contextPath}/cliente/checkout",
         type: "POST",
-        data: { enderecoId: enderecoId },
-        success: function() {
+        data: postData,
+        traditional: true,
+        success: function(resp) {
             window.location.href = "${pageContext.request.contextPath}/cliente/pedidos";
         },
         error: function(xhr) {
@@ -495,13 +529,14 @@ function preencherValorMaximoCartao(id) {
         if (!isNaN(val)) somaCupons += val;
     });
     
+    const temCupomPromocional = $('#linhaDesconto').is(':visible') && $('#selectCupomPromocional').val() !== '';
     let restante = totalAPagar - somaOutrosCartoes - somaCupons;
     
     if (restante <= 0) {
         restante = 0;
         alert("O valor total já foi distribuído nos outros meios de pagamento.");
-    } else if (restante < 10 && somaCupons === 0) {
-        alert("O valor restante a pagar é menor que R$ 10,00 e nenhum cupom de troca foi aplicado. Por regra, o valor mínimo em cartão é R$ 10,00.");
+    } else if (restante < 10 && somaCupons === 0 && !temCupomPromocional) {
+        alert("O valor restante a pagar é menor que R$ 10,00 e nenhum cupom foi aplicado. Por regra, o valor mínimo em cartão é R$ 10,00.");
         restante = 0;
     }
     

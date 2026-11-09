@@ -9,6 +9,8 @@ public class Cupom extends EntidadeDominio {
     private Double valor;
     private Date validade;
     private Boolean usado;
+    private Integer clienteId;
+    private Cliente cliente;
 
     public String getCodigo() { return codigo; }
     public void setCodigo(String codigo) { this.codigo = codigo; }
@@ -27,4 +29,10 @@ public class Cupom extends EntidadeDominio {
 
     public Boolean getUsado() { return usado; }
     public void setUsado(Boolean usado) { this.usado = usado; }
+
+    public Integer getClienteId() { return clienteId; }
+    public void setClienteId(Integer clienteId) { this.clienteId = clienteId; }
+
+    public Cliente getCliente() { return cliente; }
+    public void setCliente(Cliente cliente) { this.cliente = cliente; }
 }

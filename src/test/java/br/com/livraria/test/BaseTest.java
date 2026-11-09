@@ -15,27 +15,25 @@ public class BaseTest {
 
     @BeforeAll
     public static void setupClass() {
-        // Baixa e configura o chromedriver correspondente a sua versão do Chrome
-        WebDriverManager.chromedriver().setup();
+        // Selenium 4+ includes Selenium Manager automatically
     }
 
     @BeforeEach
     public void setupTest() {
         ChromeOptions options = new ChromeOptions();
-        // Ajusta o zoom da tela para 80% para melhorar a visualização na apresentação
         options.addArguments("--force-device-scale-factor=0.8");
-        // Se quiséssemos rodar no Docker sem interface visual, descomentaríamos a linha abaixo:
-        // options.addArguments("--headless"); 
+        options.addArguments("--remote-allow-origins=*");
+        if ("true".equalsIgnoreCase(System.getProperty("headless"))) {
+            options.addArguments("--headless=new");
+        }
         
         driver = new ChromeDriver(options);
         driver.manage().window().maximize();
-        // Espera implícita para dar tempo dos elementos aparecerem na tela
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
     }
 
     @AfterEach
     public void teardown() {
-        // Fecha o navegador após cada teste
         if (driver != null) {
             driver.quit();
         }

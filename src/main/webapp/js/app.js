@@ -11,7 +11,8 @@ var adminLinks = [
   { href: "/admin/index", label: "Dashboard" },
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/clientes", label: "Clientes" },
-  { href: "/admin/trocas", label: "Trocas" }
+  { href: "/admin/trocas", label: "Trocas" },
+  { href: "/admin/cupons", label: "Cupons" }
 ];
 
 function currentPath() {
@@ -131,7 +132,7 @@ $(function () {
   $("#site-footer").html(buildFooter());
   $("#admin-nav").html(buildAdminNav());
   $("#chat-fab").html(buildChatFab());
-  if ($("#sales-chart").length) buildSalesChart($("#sales-chart"));
+  // Gráfico gerenciado dinamicamente via AnaliseServlet no Dashboard
 
   /* interações simples do protótipo */
   $(document).on("click", ".qty button", function () {

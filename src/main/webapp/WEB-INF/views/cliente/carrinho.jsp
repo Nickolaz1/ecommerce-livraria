@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <!doctype html>
@@ -21,18 +21,58 @@
   <p class="page-sub">Revise seus livros antes de finalizar o pedido.</p>
 
   <c:if test="${not empty sessionScope.erro_carrinho}">
-    <div style="background:#ffcccc; color:#cc0000; padding:1rem; border-radius:4px; margin-bottom:1rem;">
+    <div style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:1rem 1.25rem; border-radius:0.75rem; margin-top:2rem; margin-bottom:1.5rem;">
        ${sessionScope.erro_carrinho}
        <c:remove var="erro_carrinho" scope="session"/>
     </div>
   </c:if>
 
-  <div class="cart-grid">
+  <c:if test="${not empty sessionScope.carrinho.itensExpirados}">
+    <div id="alertaExpiracaoBloqueio" class="card card-sm" style="background:#fffbeb; color:#92400e; border:1px solid #fde68a; padding:1.5rem; border-radius:0.75rem; margin-top:2rem; margin-bottom:1.5rem;">
+       <h4 class="serif" style="margin:0 0 0.5rem 0; font-size:1.05rem; font-weight:600; color:#78350f;">Atenção: Itens removidos por expiração da reserva</h4>
+       <p class="small" style="margin:0; line-height:1.5; color:#92400e;">
+          Os livros abaixo foram removidos do seu carrinho ativo porque o tempo de reserva temporária expirou. 
+          A finalização da compra foi pausada. Para prosseguir com o pedido, readicione os itens desejados ao carrinho.
+       </p>
+       
+       <div style="margin-top:1.25rem; display:flex; flex-direction:column; gap:0.75rem;">
+         <c:forEach var="exp" items="${sessionScope.carrinho.itensExpirados}">
+           <div class="between wrapflex" style="background:var(--card); padding:0.85rem 1.25rem; border-radius:var(--radius); border:1px solid var(--border); color:var(--foreground);">
+             <div>
+               <strong class="serif">${exp.livro.titulo}</strong>
+               <span class="small muted" style="margin-left:0.5rem">(${exp.quantidade}x — R$ <fmt:formatNumber value="${exp.subtotal}" pattern="#,##0.00"/>)</span>
+             </div>
+             <form action="${pageContext.request.contextPath}/cliente/carrinho/readicionar" method="POST" style="margin:0;">
+               <input type="hidden" name="livroId" value="${exp.livro.id}">
+               <button type="submit" class="btn btn-leaf" style="padding:0.45rem 1rem; font-size:0.8rem;">+ Readicionar ao Carrinho</button>
+             </form>
+           </div>
+         </c:forEach>
+       </div>
+    </div>
+  </c:if>
+
+  <c:if test="${not empty sessionScope.carrinho.itens}">
+    <div class="card card-sm between wrapflex" style="margin-top:2rem; margin-bottom:1.5rem; padding:1.25rem 1.5rem; background:var(--card); border:1px solid var(--border);">
+      <div class="row gap-3">
+        <span style="display:inline-grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:999px; background:var(--secondary); color:var(--leaf); font-size:1rem;">🔒</span>
+        <div>
+          <p class="small" style="font-weight:600; color:var(--foreground);">Reserva temporária de estoque ativa</p>
+          <p class="xsmall muted" style="margin-top:0.15rem;">Seus exemplares estão reservados enquanto você conclui o pedido.</p>
+        </div>
+      </div>
+      <a href="${pageContext.request.contextPath}/cliente/carrinho/expirar" id="btnSimularExpiracao" class="btn" style="padding:0.5rem 1rem; font-size:0.75rem; background:var(--secondary); border-color:var(--border); color:var(--foreground);">
+        Simular expiração do bloqueio
+      </a>
+    </div>
+  </c:if>
+
+  <div class="cart-grid" style="margin-top:2rem;">
     <div class="stack">
       <c:choose>
         <c:when test="${empty sessionScope.carrinho.itens}">
-            <div style="padding: 2rem; text-align: center; border: 1px dashed #ccc; border-radius: 8px;">
-                <p class="muted">Nenhum item adicionado ao carrinho</p>
+            <div style="padding: 2.5rem; text-align: center; border: 1px dashed var(--border); border-radius: 0.75rem; background: var(--card);">
+                <p class="muted">Nenhum item ativo no carrinho.</p>
                 <a href="${pageContext.request.contextPath}/cliente/catalogo" class="btn btn-dark" style="margin-top: 1rem; display: inline-block;">Ver Catálogo</a>
             </div>
         </c:when>
@@ -73,7 +113,7 @@
               <div class="line"><span class="muted">Subtotal (0 itens)</span><span>R$ 0,00</span></div>
               <div class="line"><span class="muted">Frete</span><span>R$ 0,00</span></div>
               <div class="total"><span>Total</span><span>R$ 0,00</span></div>
-              <button class="btn btn-clay btn-lg" style="margin-top:2rem; opacity: 0.5; cursor: not-allowed;" disabled>Ir para o Pagamento</button>
+              <button class="btn btn-clay btn-lg" id="btnPagamentoDesabilitado" style="margin-top:2rem; opacity: 0.5; cursor: not-allowed;" disabled>Ir para o Pagamento</button>
           </c:when>
           <c:otherwise>
               <div class="line"><span class="muted">Subtotal</span><span class="cart-total-val">R$ <fmt:formatNumber value="${sessionScope.carrinho.total}" pattern="#,##0.00" /></span></div>
@@ -90,6 +130,6 @@
 <div id="chat-fab"></div>
 <div id="site-footer"></div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="${pageContext.request.contextPath}/js/app.js?v=5"></script>
+<script src="${pageContext.request.contextPath}/js/app.js?v=6"></script>
 </body>
 </html>

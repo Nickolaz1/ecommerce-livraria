@@ -13,19 +13,13 @@ import java.util.List;
 public class LivroDAO implements IDAO {
 
     @Override
-    public void salvar(EntidadeDominio entidade) {
-        // A implementar
-    }
+    public void salvar(EntidadeDominio entidade) {}
 
     @Override
-    public void alterar(EntidadeDominio entidade) {
-        // A implementar
-    }
+    public void alterar(EntidadeDominio entidade) {}
 
     @Override
-    public void excluir(EntidadeDominio entidade) {
-        // A implementar
-    }
+    public void excluir(EntidadeDominio entidade) {}
 
     @Override
     public List<EntidadeDominio> consultar(EntidadeDominio entidade) {
@@ -90,5 +84,41 @@ public class LivroDAO implements IDAO {
         }
 
         return livros;
+    }
+
+    public Livro consultarPorId(int id) {
+        Livro filtro = new Livro();
+        filtro.setId(id);
+        List<EntidadeDominio> result = consultar(filtro);
+        return result.isEmpty() ? null : (Livro) result.get(0);
+    }
+
+    public boolean darBaixaEstoque(int livroId, int quantidade) {
+        String sql = "UPDATE livros SET quantidade_em_estoque = quantidade_em_estoque - ? WHERE id = ? AND quantidade_em_estoque >= ?";
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+            pst.setInt(1, quantidade);
+            pst.setInt(2, livroId);
+            pst.setInt(3, quantidade);
+            int rows = pst.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean reentrarEstoque(int livroId, int quantidade) {
+        String sql = "UPDATE livros SET quantidade_em_estoque = quantidade_em_estoque + ? WHERE id = ?";
+        try (Connection conn = Conexao.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+            pst.setInt(1, quantidade);
+            pst.setInt(2, livroId);
+            int rows = pst.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 }
