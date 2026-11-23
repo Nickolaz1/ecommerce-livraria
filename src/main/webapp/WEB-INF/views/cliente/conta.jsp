@@ -29,7 +29,7 @@
         <label for="selectClienteAtivo" class="small muted" style="white-space:nowrap;">Cliente ativo:</label>
         <select id="selectClienteAtivo" name="clienteId" class="field field-card" style="width:auto; min-width:210px; padding: 0.45rem 0.75rem; font-size:0.8rem;" onchange="this.form.submit()">
           <c:forEach var="cli" items="${todosClientes}">
-            <option value="${cli.id}" ${cli.id == cliente.id ? 'selected' : ''}>#${cli.id} — ${cli.nome}</option>
+            <option value="${cli.id}" ${cli.id == cliente.id ? 'selected' : ''}>${cli.id}: ${cli.nome}</option>
           </c:forEach>
         </select>
       </form>
