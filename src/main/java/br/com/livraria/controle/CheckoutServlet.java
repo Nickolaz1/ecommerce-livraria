@@ -40,23 +40,20 @@ public class CheckoutServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        Cliente filtroCli = new Cliente(); 
-        filtroCli.setRanking(null); 
-        List<EntidadeDominio> clientes = clienteDAO.consultar(filtroCli);
-        
-        if (!clientes.isEmpty()) {
-            int lastId = clientes.get(clientes.size() - 1).getId(); 
-            Cliente logado = clienteDAO.consultarPorId(lastId);
+        int clienteAtivoId = br.com.livraria.util.ClienteSessaoUtil.obterClienteAtivoId(req);
+        Cliente logado = clienteDAO.consultarPorId(clienteAtivoId);
+
+        if (logado != null) {
             req.setAttribute("cliente", logado);
             req.setAttribute("bandeiras", clienteDAO.consultarBandeiras());
-            
+
             Cupom filtroCupom = new Cupom();
-            filtroCupom.setClienteId(lastId);
+            filtroCupom.setClienteId(clienteAtivoId);
             req.setAttribute("cupons", cupomDAO.consultar(filtroCupom));
         } else {
             req.setAttribute("cupons", cupomDAO.consultar(new Cupom()));
         }
-        
+
         req.getRequestDispatcher("/WEB-INF/views/cliente/checkout.jsp").forward(req, resp);
     }
 
@@ -69,14 +66,11 @@ public class CheckoutServlet extends HttpServlet {
             }
             int enderecoId = Integer.parseInt(enderecoIdStr);
 
-            Cliente filtroCli = new Cliente(); 
-            filtroCli.setRanking(null); 
-            List<EntidadeDominio> clientes = clienteDAO.consultar(filtroCli);
-            if (clientes.isEmpty()) {
+            int clienteId = br.com.livraria.util.ClienteSessaoUtil.obterClienteAtivoId(req);
+            Cliente clienteLogado = clienteDAO.consultarPorId(clienteId);
+            if (clienteLogado == null) {
                 throw new Exception("Cliente não encontrado.");
             }
-            Cliente clienteLogado = (Cliente) clientes.get(clientes.size() - 1);
-            int clienteId = clienteLogado.getId();
 
             Carrinho carrinho = (Carrinho) req.getSession().getAttribute("carrinho");
             if (carrinho == null || carrinho.getItens().isEmpty()) {

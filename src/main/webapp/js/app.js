@@ -12,7 +12,8 @@ var adminLinks = [
   { href: "/admin/pedidos", label: "Pedidos" },
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/trocas", label: "Trocas" },
-  { href: "/admin/cupons", label: "Cupons" }
+  { href: "/admin/cupons", label: "Cupons" },
+  { href: "/admin/ia", label: "IA & Treinamento" }
 ];
 
 function currentPath() {
@@ -140,14 +141,6 @@ $(function () {
     var n = parseInt($val.text(), 10) || 1;
     n = $(this).hasClass("minus") ? Math.max(1, n - 1) : n + 1;
     $val.text(n);
-  });
-
-  $(document).on("click", ".chat-send", function () {
-    var $input = $(".chat-input input");
-    var txt = $.trim($input.val());
-    if (!txt) return;
-    $(".chat-box").append('<div class="msg me"><div class="bubble">' + $("<div>").text(txt).html() + "</div></div>");
-    $input.val("");
   });
 });
 

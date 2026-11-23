@@ -1,16 +1,23 @@
 package br.com.livraria.controle;
 
+import br.com.livraria.dao.ChatbotDAO;
 import br.com.livraria.dao.ClienteDAO;
 import br.com.livraria.dao.CupomDAO;
 import br.com.livraria.dao.NotificacaoDAO;
 import br.com.livraria.dao.PedidoDAO;
+import br.com.livraria.dao.PreferenciaClienteDAO;
 import br.com.livraria.dao.TrocaDAO;
+import br.com.livraria.dominio.ChatConversa;
 import br.com.livraria.dominio.Cliente;
 import br.com.livraria.dominio.Cupom;
 import br.com.livraria.dominio.EntidadeDominio;
 import br.com.livraria.dominio.Notificacao;
 import br.com.livraria.dominio.Pedido;
 import br.com.livraria.dominio.Troca;
+import br.com.livraria.dominio.VersaoModeloIA;
+import br.com.livraria.service.OllamaClientService;
+import br.com.livraria.service.PerfilLeitorService;
+import br.com.livraria.util.ClienteSessaoUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -36,10 +43,10 @@ public class NavegacaoClienteServlet extends HttpServlet {
         resp.setCharacterEncoding("UTF-8");
         String path = req.getServletPath();
         ClienteDAO dao = new ClienteDAO();
-        Cliente filtroCli = new Cliente(); 
-        filtroCli.setRanking(null); 
+        Cliente filtroCli = new Cliente();
+        filtroCli.setRanking(null);
         List<EntidadeDominio> clientes = dao.consultar(filtroCli);
-        int clienteLogadoId = !clientes.isEmpty() ? clientes.get(clientes.size() - 1).getId() : 1;
+        int clienteLogadoId = ClienteSessaoUtil.obterClienteAtivoId(req);
 
         if ("/cliente/cadastro".equals(path)) {
             req.setAttribute("bandeiras", dao.consultarBandeiras());
@@ -71,8 +78,38 @@ public class NavegacaoClienteServlet extends HttpServlet {
             }
         } else if ("/cliente/conta".equals(path)) {
             Cliente logado = dao.consultarPorId(clienteLogadoId);
+            PreferenciaClienteDAO prefDAO = new PreferenciaClienteDAO();
             req.setAttribute("cliente", logado);
+            req.setAttribute("todosClientes", clientes);
             req.setAttribute("bandeiras", dao.consultarBandeiras());
+            req.setAttribute("preferencias", prefDAO.consultarPorClienteId(clienteLogadoId));
+            req.setAttribute("todasCategorias", prefDAO.listarTodasCategorias());
+        } else if ("/cliente/chatbot".equals(path)) {
+            PerfilLeitorService perfilService = new PerfilLeitorService();
+            PerfilLeitorService.PerfilLeitor perfil = perfilService.construirPerfil(clienteLogadoId);
+
+            ChatbotDAO chatbotDAO = new ChatbotDAO();
+            ChatConversa conversa = null;
+            Object convSessao = req.getSession().getAttribute("chatConversaAtivaId");
+            if (convSessao instanceof Integer) {
+                conversa = chatbotDAO.consultarConversaPorId((Integer) convSessao, clienteLogadoId);
+            }
+            if (conversa == null) {
+                conversa = chatbotDAO.obterUltimaOuCriarConversa(clienteLogadoId);
+                if (conversa != null && conversa.getId() != null) {
+                    req.getSession().setAttribute("chatConversaAtivaId", conversa.getId());
+                }
+            }
+
+            OllamaClientService ollamaService = new OllamaClientService();
+            OllamaClientService.StatusOllama statusOllama = ollamaService.verificarStatus();
+            VersaoModeloIA versaoAtiva = chatbotDAO.consultarVersaoAtiva();
+
+            req.setAttribute("cliente", perfil.getCliente());
+            req.setAttribute("perfil", perfil);
+            req.setAttribute("conversa", conversa);
+            req.setAttribute("statusOllama", statusOllama);
+            req.setAttribute("versaoModelo", versaoAtiva);
         } else if ("/cliente/trocas".equals(path)) {
             PedidoDAO pDao = new PedidoDAO();
             Pedido filtroP = new Pedido();

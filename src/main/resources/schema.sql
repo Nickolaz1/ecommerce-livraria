@@ -282,6 +282,87 @@ CREATE TABLE IF NOT EXISTS `logs_transacao` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==============================================================
+-- TABELAS RNF0044 — PREFERÊNCIAS, CHATBOT, FEEDBACK E TREINAMENTO IA
+-- ==============================================================
+
+CREATE TABLE IF NOT EXISTS `preferencias_cliente` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cliente_id` int NOT NULL,
+  `autores_favoritos` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `temas_interesse` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `estilo_leitura` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `data_atualizacao` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_pref_cliente` (`cliente_id`),
+  CONSTRAINT `preferencias_cliente_ibfk_1` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `preferencias_cliente_categorias` (
+  `cliente_id` int NOT NULL,
+  `categoria_id` int NOT NULL,
+  PRIMARY KEY (`cliente_id`, `categoria_id`),
+  KEY `categoria_id` (`categoria_id`),
+  CONSTRAINT `pref_cat_ibfk_1` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `pref_cat_ibfk_2` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chat_conversas` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `cliente_id` int NOT NULL,
+  `titulo` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Conversa com Recomendador',
+  `data_criacao` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `data_atualizacao` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_chat_conv_cliente` (`cliente_id`),
+  CONSTRAINT `chat_conversas_ibfk_1` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chat_mensagens` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `conversa_id` int NOT NULL,
+  `remetente` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `conteudo` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `livros_recomendados_ids` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `modelo_versao` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `data_envio` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_chat_msg_conversa` (`conversa_id`),
+  CONSTRAINT `chat_mensagens_ibfk_1` FOREIGN KEY (`conversa_id`) REFERENCES `chat_conversas` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=100 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chat_feedback` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `mensagem_id` int NOT NULL,
+  `cliente_id` int NOT NULL,
+  `avaliacao` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `comentario` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `incorporado_treino` tinyint(1) NOT NULL DEFAULT '0',
+  `data_avaliacao` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_feedback_mensagem` (`mensagem_id`),
+  KEY `idx_feedback_cliente` (`cliente_id`),
+  KEY `idx_feedback_incorporado` (`incorporado_treino`),
+  CONSTRAINT `chat_feedback_ibfk_1` FOREIGN KEY (`mensagem_id`) REFERENCES `chat_mensagens` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `chat_feedback_ibfk_2` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `ia_versoes_modelo` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `versao` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `modelo_base` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nome_modelo_ollama` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `total_exemplos_treino` int NOT NULL DEFAULT '0',
+  `qtd_vendas_usadas` int NOT NULL DEFAULT '0',
+  `qtd_feedbacks_usados` int NOT NULL DEFAULT '0',
+  `loss_inicial` decimal(8,4) DEFAULT NULL,
+  `loss_final` decimal(8,4) DEFAULT NULL,
+  `observacoes` text COLLATE utf8mb4_unicode_ci,
+  `ativo` tinyint(1) NOT NULL DEFAULT '1',
+  `data_treinamento` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
 -- CARGA INICIAL DE DADOS
 -- ==============================================================
 
@@ -516,6 +597,215 @@ INSERT INTO `itens_troca` VALUES
 -- Amostra inicial de Notificações
 INSERT INTO `notificacoes_cliente` VALUES 
 (1,2,'Troca Autorizada','Sua solicitação de troca do pedido #4 foi autorizada. Por favor, envie o item de volta.',0,'2026-09-02 09:00:00');
+
+-- ==============================================================
+-- EXPANSÃO DO CATÁLOGO E MASSA DE DADOS PARA IA GENERATIVA (RNF0044)
+-- ==============================================================
+
+INSERT INTO `autores` VALUES
+(6,'Frank Herbert'),
+(7,'William Gibson'),
+(8,'Aldous Huxley'),
+(9,'Ray Bradbury'),
+(10,'Martin Fowler'),
+(11,'Andrew Hunt'),
+(12,'Patrick Rothfuss'),
+(13,'Neil Gaiman'),
+(14,'Jane Austen'),
+(15,'Arthur Conan Doyle'),
+(16,'Gillian Flynn');
+
+INSERT INTO `editoras` VALUES
+(6,'Suma'),
+(7,'Intrínseca'),
+(8,'Novatec'),
+(9,'Arqueiro');
+
+INSERT INTO `livros` VALUES
+(7,'Duna',1965,'Edição Especial','9788576573135',680,'No planeta desértico Arrakis, Paul Atreides enfrenta intrigas políticas, ecologia extrema e um destino messiânico pelo controle da especiaria melange.',23.00,16.00,0.85,3.80,'7891000000007',6,1,1,40,69.90,1,NULL,NULL,NULL,NULL),
+(8,'Eu, Robô',1950,'1ª Edição','9788576572008',320,'Coletânea de contos interligados que apresenta as Três Leis da Robótica e explora os dilemas éticos entre humanos e inteligências artificiais.',21.00,14.00,0.42,1.80,'7891000000008',1,1,3,55,39.90,1,NULL,NULL,NULL,NULL),
+(9,'Neuromancer',1984,'Edição Comemorativa','9788576573005',320,'Case, um cowboy do ciberespaço decadente, é contratado para o maior golpe de dados contra uma inteligência artificial poderosa no clássico fundador do cyberpunk.',21.00,14.00,0.40,1.70,'7891000000009',7,1,3,35,44.90,1,NULL,NULL,NULL,NULL),
+(10,'O Fim da Eternidade',1955,'2ª Edição','9788576570487',256,'Andrew Harlan é um técnico capaz de viajar pelos séculos alterando a história humana, até questionar o preço de uma sociedade sem riscos nem surpresas.',21.00,14.00,0.35,1.50,'7891000000010',1,1,2,30,34.50,1,NULL,NULL,NULL,NULL),
+(11,'Admirável Mundo Novo',1932,'Edição Capa Dura','9788525056009',312,'Em uma sociedade futurista moldada por engenharia genética, consumo e felicidade artificial, Bernard Marx e John descobrem o custo da perda da liberdade.',21.00,14.00,0.45,1.80,'7891000000011',8,5,2,45,32.90,1,NULL,NULL,NULL,NULL),
+(12,'Fahrenheit 451',1953,'Nova Edição','9788525052247',216,'Guy Montag é um bombeiro cuja função é queimar livros proibidos, até despertar para o poder transformador da literatura e do pensamento crítico.',21.00,14.00,0.32,1.30,'7891000000012',9,5,2,50,29.90,1,NULL,NULL,NULL,NULL),
+(13,'Arquitetura Limpa: O Guia do Artesão para Estrutura e Design de Software',2017,'1ª Edição','9788550804606',432,'Princípios universais de arquitetura de software, SOLID, separação de camadas e independência de frameworks para sistemas sustentáveis.',24.00,17.00,0.78,2.40,'7891000000013',3,3,3,60,78.00,1,NULL,NULL,NULL,NULL),
+(14,'O Programador Pragmático: De Aprendiz a Mestre',2019,'2ª Edição','9788582605370',352,'Conselhos práticos, hábitos de engenharia e técnicas modernas para escrever software resiliente, testável e adaptável às mudanças.',24.00,17.00,0.70,2.10,'7891000000014',11,8,3,45,84.90,1,NULL,NULL,NULL,NULL),
+(15,'Refatoração: Aperfeiçoando o Design de Códigos Existentes',2018,'2ª Edição','9788575227244',456,'Catálogo completo de técnicas de refatoração passo a passo para melhorar a legibilidade e manutenibilidade de código sem alterar seu comportamento.',24.00,17.00,0.82,2.50,'7891000000015',10,8,3,40,89.00,1,NULL,NULL,NULL,NULL),
+(16,'O Nome do Vento',2007,'1ª Edição','9788599296493',656,'Kvothe narra sua própria lenda: de jovem órfão a músico prodígio e estudante de magia na Universidade em busca da verdade sobre o misterioso Chandriano.',23.00,16.00,0.88,3.60,'7891000000016',12,9,1,38,59.90,1,NULL,NULL,NULL,NULL),
+(17,'O Hobbit',1937,'Edição Ilustrada','9788595084742',336,'Bilbo Bolseiro deixa o conforto do Condado para embarcar com treze anões e o mago Gandalf em uma aventura épica para recuperar o tesouro guardado pelo dragão Smaug.',23.00,16.00,0.55,2.20,'7891000000017',2,2,3,50,49.90,1,NULL,NULL,NULL,NULL),
+(18,'Deuses Americanos',2001,'Edição Preferida do Autor','9788551000571',576,'Shadow Moon sai da prisão e se vê no centro de uma guerra oculta entre os deuses antigos da mitologia e os novos deuses da tecnologia e da mídia.',23.00,16.00,0.78,3.10,'7891000000018',13,7,1,32,64.90,1,NULL,NULL,NULL,NULL),
+(19,'Orgulho e Preconceito',1813,'Edição Clássica','9788544001820',424,'Elizabeth Bennet e o reservado Sr. Darcy precisam superar julgamentos precipitados e convenções sociais na Inglaterra rural em um dos maiores clássicos românticos.',21.00,14.00,0.50,2.20,'7891000000019',14,4,2,60,34.90,1,NULL,NULL,NULL,NULL),
+(20,'O Cão dos Baskervilles',1902,'Edição Comentada','9788535921236',240,'Sherlock Holmes e o Dr. Watson investigam uma antiga maldição familiar nos pântanos sombrios de Devonshire, onde uma criatura espectral ameaça o herdeiro dos Baskervilles.',21.00,14.00,0.34,1.50,'7891000000020',15,4,2,55,28.90,1,NULL,NULL,NULL,NULL),
+(21,'Garota Exemplar',2012,'1ª Edição','9788580573466',448,'No dia do quinto aniversário de casamento, Amy desaparece misteriosamente e todas as pistas apontam para seu marido Nick em um thriller psicológico repleto de reviravoltas.',23.00,16.00,0.62,2.50,'7891000000021',16,7,3,42,46.90,1,NULL,NULL,NULL,NULL);
+
+INSERT INTO `estoque` VALUES
+(7,7,1,40,51.78,'2026-10-04 05:18:42'),
+(8,8,1,55,33.25,'2026-10-04 05:18:42'),
+(9,9,2,35,37.42,'2026-10-04 05:18:42'),
+(10,10,1,30,31.36,'2026-10-04 05:18:42'),
+(11,11,2,45,29.91,'2026-10-04 05:18:42'),
+(12,12,1,50,27.18,'2026-10-04 05:18:42'),
+(13,13,2,60,65.00,'2026-10-04 05:18:42'),
+(14,14,1,45,70.75,'2026-10-04 05:18:42'),
+(15,15,2,40,74.17,'2026-10-04 05:18:42'),
+(16,16,1,38,44.37,'2026-10-04 05:18:42'),
+(17,17,2,50,41.58,'2026-10-04 05:18:42'),
+(18,18,1,32,48.07,'2026-10-04 05:18:42'),
+(19,19,2,60,31.73,'2026-10-04 05:18:42'),
+(20,20,1,55,26.27,'2026-10-04 05:18:42'),
+(21,21,2,42,39.08,'2026-10-04 05:18:42');
+
+INSERT INTO `livros_categorias` VALUES
+(7,1),(7,2),
+(8,1),
+(9,1),(9,5),
+(10,1),
+(11,5),(11,1),
+(12,5),
+(13,3),
+(14,3),
+(15,3),
+(16,2),
+(17,2),
+(18,2),(18,6),
+(19,4),
+(20,6),
+(21,6),(21,4);
+
+-- Dois clientes com perfis e históricos de compra bem distintos (Cenário 2 e Cenário 3)
+INSERT INTO `clientes` VALUES
+(14,'Lucas Mendes','Masculino','1994-04-12','66666666666','Celular','11','988881111','lucas.scifi@teste.com','a2ca37fe6fdc490b8f7ce841e1701a169d2b1697c6b5b5c63f94abb8f9b6d6dd',3,1,'2026-09-22 10:00:00'),
+(15,'Mariana Costa','Feminino','1993-07-25','77777777777','Celular','11','977772222','mariana.fantasia@teste.com','a2ca37fe6fdc490b8f7ce841e1701a169d2b1697c6b5b5c63f94abb8f9b6d6dd',3,1,'2026-09-22 10:10:00');
+
+INSERT INTO `enderecos` VALUES
+(25,14,'Apartamento','Avenida','Faria Lima','1500','Apto 81','Itaim Bibi','01452000','São Paulo','SP','Brasil','Portaria comercial','Ambos','Apartamento SP',1),
+(26,14,'Casa','Rua','Vergueiro','420','','Liberdade','01504000','São Paulo','SP','Brasil','','Entrega','Escritório',0),
+(27,15,'Casa','Rua','dos Pinheiros','890','','Pinheiros','05422001','São Paulo','SP','Brasil','Casa com jardim','Ambos','Minha Casa',1),
+(28,15,'Apartamento','Alameda','Santos','310','Apto 12','Jardins','01418000','São Paulo','SP','Brasil','','Cobrança','Trabalho',0);
+
+INSERT INTO `cartoes_credito` VALUES
+(17,14,1,'4444555566667777','LUCAS MENDES','11/30','321',1),
+(18,14,2,'5111222233334444','LUCAS MENDES','09/29','654',0),
+(19,15,1,'4111999988887777','MARIANA COSTA','12/31','147',1),
+(20,15,2,'5222888877776666','MARIANA COSTA','08/30','258',0);
+
+INSERT INTO `cupons` VALUES
+(13,'TROCA-LUCAS40','TROCA','VALOR',40.00,'2026-12-31',0,14),
+(14,'TROCA-MARIANA50','TROCA','VALOR',50.00,'2026-12-31',0,15);
+
+-- Histórico de compras DISTINTO:
+-- Lucas Mendes (ID 14): Ficção Científica, Tecnologia e Distopia (Fundação, Clean Code, 1984, A Revolução dos Bichos)
+-- Mariana Costa (ID 15): Fantasia, Romance e Suspense (O Senhor dos Anéis, O Assassinato no Expresso do Oriente, Orgulho e Preconceito)
+INSERT INTO `pedidos` VALUES
+(49,14,25,102.60,10.00,112.60,'ENTREGUE','2026-04-10 14:20:00'),
+(50,14,25,30.90,10.00,40.90,'ENTREGUE','2026-06-18 19:05:00'),
+(51,14,25,39.90,10.00,49.90,'ENTREGUE','2026-08-22 11:30:00'),
+(52,15,27,90.45,10.00,100.45,'ENTREGUE','2026-04-15 16:10:00'),
+(53,15,27,34.90,10.00,44.90,'ENTREGUE','2026-07-09 13:45:00'),
+(54,15,27,49.90,10.00,59.90,'ENTREGUE','2026-09-12 18:20:00'),
+(55,15,27,59.90,10.00,69.90,'EM_PROCESSAMENTO','2026-10-28 09:15:00');
+
+INSERT INTO `itens_pedido` VALUES
+(61,49,1,1,30.60),
+(62,49,3,1,72.00),
+(63,50,4,1,16.50),
+(64,50,5,1,14.40),
+(65,51,8,1,39.90),
+(66,52,2,1,60.75),
+(67,52,6,1,29.70),
+(68,53,19,1,34.90),
+(69,54,17,1,49.90),
+(70,55,16,1,59.90);
+
+-- Preferências explícitas iniciais dos clientes (Abordagem Híbrida - Critério 3e)
+INSERT INTO `preferencias_cliente` (`cliente_id`, `autores_favoritos`, `temas_interesse`, `estilo_leitura`) VALUES
+(1,'J.R.R. Tolkien, Robert C. Martin','Arquitetura de software, mundos fantásticos, clássicos políticos','Equilibrado entre técnico e ficção'),
+(2,'Isaac Asimov, Robert C. Martin','Ficção espacial, engenharia de software, mistérios','Analítico e detalhado'),
+(5,'J.R.R. Tolkien, Agatha Christie','Aventuras épicas, investigação criminal','Envolvente e ágil'),
+(9,'Robert C. Martin, Agatha Christie','Boas práticas de código, suspense clássico','Objetivo e prático'),
+(10,'George Orwell, Agatha Christie','Distopias políticas, romances policiais','Reflexivo e intrigante'),
+(11,'Isaac Asimov, George Orwell','Viagens no tempo, sociedades futuristas','Profundo e filosófico'),
+(12,'Isaac Asimov, Robert C. Martin','Sistemas complexos, ficção científica clássica','Técnico e imaginativo'),
+(13,'Isaac Asimov, George Orwell','Clássicos de ficção científica e sátira política','Direto e instigante'),
+(14,'Isaac Asimov, Robert C. Martin, George Orwell','Inteligência artificial, engenharia de software, cyberpunk e sociedades distópicas','Técnico, reflexivo e futurista'),
+(15,'J.R.R. Tolkien, Agatha Christie, Jane Austen','Mundos mágicos, romances de época, enigmas e thrillers psicológicos','Envolvente, épico e investigativo');
+
+INSERT INTO `preferencias_cliente_categorias` (`cliente_id`, `categoria_id`) VALUES
+(1,2),(1,3),(1,5),
+(2,1),(2,3),(2,6),
+(5,2),(5,6),
+(9,3),(9,6),
+(10,5),(10,6),
+(11,1),(11,5),
+(12,1),(12,3),
+(13,1),(13,5),
+(14,1),(14,3),(14,5),
+(15,2),(15,4),(15,6);
+
+-- Conversas, Mensagens e Feedbacks Históricos (Massa de dados para Fine-Tuning QLoRA - Item 5 / RNF0044)
+INSERT INTO `chat_conversas` (`id`, `cliente_id`, `titulo`, `data_criacao`, `data_atualizacao`) VALUES
+(1,14,'Recomendações Sci-Fi e Engenharia','2026-09-25 10:00:00','2026-09-25 10:20:00'),
+(2,15,'Recomendações Fantasia e Mistério','2026-09-25 11:00:00','2026-09-25 11:25:00'),
+(3,1,'Busca de livros e dúvidas','2026-09-26 14:00:00','2026-09-26 14:20:00'),
+(4,2,'Trilha de leitura e programação','2026-09-27 16:00:00','2026-09-27 16:20:00'),
+(5,10,'Distopias e suspense clássico','2026-09-28 09:30:00','2026-09-28 09:50:00'),
+(6,11,'Clássicos de ficção científica','2026-09-29 18:00:00','2026-09-29 18:15:00');
+
+INSERT INTO `chat_mensagens` (`id`, `conversa_id`, `remetente`, `conteudo`, `livros_recomendados_ids`, `modelo_versao`, `data_envio`) VALUES
+(1,1,'USER','Quais livros você recomenda para mim com base no que eu já comprei?','','', '2026-09-25 10:01:00'),
+(2,1,'ASSISTANT','Olá, Lucas! Vi que você já adquiriu Fundação, Eu, Robô, Clean Code e 1984. Como você aprecia Ficção Científica, Distopia e Tecnologia, recomendo três obras que ainda não estão na sua estante: Duna (Frank Herbert, R$ 69,90) pela profundidade política e ecológica em escala galáctica; Neuromancer (William Gibson, R$ 44,90), o clássico cyberpunk sobre IA e ciberespaço; e Arquitetura Limpa (Robert C. Martin, R$ 78,00), sequência natural para quem gostou de Clean Code.','7,9,13','livraria-raizes:v1','2026-09-25 10:01:05'),
+(3,1,'USER','Me indique um livro leve de romance para variar.','','','2026-09-25 10:05:00'),
+(4,1,'ASSISTANT','Se você busca algo técnico de software, recomendo Refatoração de Martin Fowler por R$ 89,00.','15','livraria-raizes:v1','2026-09-25 10:05:05'),
+(5,1,'USER','Quais livros de distopia vocês têm abaixo de R$ 35?','','','2026-09-25 10:10:00'),
+(6,1,'ASSISTANT','Na categoria Distopia com preço abaixo de R$ 35,00 temos disponíveis: Admirável Mundo Novo (Aldous Huxley, R$ 32,90), Fahrenheit 451 (Ray Bradbury, R$ 29,90), 1984 (George Orwell, R$ 16,50) e A Revolução dos Bichos (George Orwell, R$ 14,40). Como você já possui os dois livros de Orwell, Admirável Mundo Novo e Fahrenheit 451 são ótimas escolhas inéditas!','11,12','livraria-raizes:v1','2026-09-25 10:10:05'),
+(7,1,'USER','Sugira uma trilha de leitura complementar para quem gostou de Fundação e Eu, Robô.','','','2026-09-25 10:15:00'),
+(8,1,'ASSISTANT','Excelente pedido! Para expandir o universo de Isaac Asimov e temas de IA e futuro da humanidade, sugiro esta trilha em 3 passos: 1) Comece por O Fim da Eternidade (R$ 34,50) para explorar paradoxos temporais do próprio Asimov; 2) Avance para Neuromancer (R$ 44,90) para ver a evolução da IA sob a ótica cyberpunk; 3) Feche com Duna (R$ 69,90), explorando como civilizações galácticas lidam com a proibição de máquinas pensantes. Vale também acompanhar discussões sobre ética em IA e engenharia de sistemas.','10,9,7','livraria-raizes:v1','2026-09-25 10:15:05'),
+(9,2,'USER','O que você me recomenda ler agora com base nas minhas compras?','','','2026-09-25 11:01:00'),
+(10,2,'ASSISTANT','Olá, Mariana! Pelo seu histórico com O Senhor dos Anéis, O Hobbit, Orgulho e Preconceito e O Assassinato no Expresso do Oriente, seu perfil combina perfeitamente com Fantasia épica, Romance e Suspense investigativo. Recomendo: O Nome do Vento (Patrick Rothfuss, R$ 59,90) pela narrativa mágica envolvente; Garota Exemplar (Gillian Flynn, R$ 46,90) para um thriller cheio de reviravoltas; e O Cão dos Baskervilles (Arthur Conan Doyle, R$ 28,90), clássico imperdível de mistério com Sherlock Holmes.','16,21,20','livraria-raizes:v1','2026-09-25 11:01:05'),
+(11,2,'USER','Me fale um pouco sobre o livro Deuses Americanos. Quantas páginas ele tem?','','','2026-09-25 11:08:00'),
+(12,2,'ASSISTANT','Deuses Americanos, escrito por Neil Gaiman e publicado pela editora Intrínseca (2001), possui 576 páginas e custa R$ 64,90. A história acompanha Shadow Moon, que ao sair da prisão descobre uma guerra oculta entre deuses antigos da mitologia e novos deuses ligados à tecnologia e à mídia. Ele combina Fantasia e Suspense e Mistério — excelente para o seu perfil!','18','livraria-raizes:v1','2026-09-25 11:08:05'),
+(13,2,'USER','Quero um suspense bem intenso com reviravoltas psicológicas.','','','2026-09-25 11:12:00'),
+(14,2,'ASSISTANT','Sugiro Clean Code de Robert C. Martin, que fala sobre boas práticas de programação.','3','livraria-raizes:v1','2026-09-25 11:12:05'),
+(15,2,'USER','Quais conteúdos complementares combinam com O Senhor dos Anéis e O Hobbit?','','','2026-09-25 11:18:00'),
+(16,2,'ASSISTANT','Para quem ama a construção de mundos de Tolkien, sugiro explorar: 1) O Nome do Vento (R$ 59,90) pelo sistema de magia detalhado e jornada de formação; 2) Deuses Americanos (R$ 64,90) para mergulhar em mitologia comparada contemporânea; e conteúdos complementares como mapas da Terra-média, podcasts sobre mitologia nórdica e estudos sobre a jornada do herói na literatura fantástica.','16,18','livraria-raizes:v1','2026-09-25 11:18:05'),
+(17,3,'USER','Qual a diferença entre Clean Code e Arquitetura Limpa?','','','2026-09-26 14:02:00'),
+(18,3,'ASSISTANT','Ambos são de Robert C. Martin (Uncle Bob) e se complementam: Clean Code (425 páginas, R$ 72,00) foca no nível tático do código — nomes claros, funções pequenas, testes e legibilidade; já Arquitetura Limpa (432 páginas, R$ 78,00) foca no nível estrutural — princípios SOLID, limites entre componentes e independência de frameworks e banco de dados.','3,13','livraria-raizes:v1','2026-09-26 14:02:05'),
+(19,3,'USER','Busque livros de tecnologia e programação disponíveis no catálogo.','','','2026-09-26 14:10:00'),
+(20,3,'ASSISTANT','Temos 4 títulos de Tecnologia e Programação em estoque: Clean Code (R$ 72,00), Arquitetura Limpa (R$ 78,00), O Programador Pragmático (R$ 84,90) e Refatoração (R$ 89,00). Posso detalhar qualquer um deles ou ajudar a escolher conforme seu nível atual!','3,13,14,15','livraria-raizes:v1','2026-09-26 14:10:05'),
+(21,4,'USER','Quero melhorar a qualidade de um sistema legado. Qual livro ajuda mais?','','','2026-09-27 16:05:00'),
+(22,4,'ASSISTANT','Para trabalhar com sistemas legados, a melhor escolha do catálogo é Refatoração (Martin Fowler, R$ 89,00, 456 páginas), pois traz um catálogo passo a passo de transformações seguras de código. Como complemento prático de dia a dia, O Programador Pragmático (Andrew Hunt, R$ 84,90) também agrega muito.','15,14','livraria-raizes:v1','2026-09-27 16:05:05'),
+(23,4,'USER','Me recomende um livro de mistério clássico curto para o fim de semana.','','','2026-09-27 16:12:00'),
+(24,4,'ASSISTANT','Para um fim de semana envolvente e rápido, recomendo O Cão dos Baskervilles (Arthur Conan Doyle, 240 páginas, R$ 28,90) — uma investigação clássica de Sherlock Holmes — ou O Assassinato no Expresso do Oriente (Agatha Christie, 288 páginas, R$ 29,70).','20,6','livraria-raizes:v1','2026-09-27 16:12:05'),
+(25,5,'USER','Gostei muito de 1984. Qual distopia parecida você indica?','','','2026-09-28 09:32:00'),
+(26,5,'ASSISTANT','Se você gostou de 1984, duas distopias essenciais do nosso catálogo são Admirável Mundo Novo (Aldous Huxley, R$ 32,90), que mostra o controle social pelo prazer e condicionamento em vez do medo, e Fahrenheit 451 (Ray Bradbury, R$ 29,90), centrado na censura e destruição de livros.','11,12','livraria-raizes:v1','2026-09-28 09:32:05'),
+(27,5,'USER','Quanto custa e qual a sinopse de Orgulho e Preconceito?','','','2026-09-28 09:40:00'),
+(28,5,'ASSISTANT','Orgulho e Preconceito, de Jane Austen (Companhia das Letras, 424 páginas), está disponível por R$ 34,90. A obra acompanha Elizabeth Bennet e o reservado Sr. Darcy superando julgamentos precipitados e convenções sociais na Inglaterra rural do século XIX.','19','livraria-raizes:v1','2026-09-28 09:40:05'),
+(29,6,'USER','Quero recomendações de Isaac Asimov além de Fundação.','','','2026-09-29 18:02:00'),
+(30,6,'ASSISTANT','Além de Fundação, temos dois excelentes títulos de Isaac Asimov disponíveis: Eu, Robô (R$ 39,90, 320 páginas), com as famosas Três Leis da Robótica, e O Fim da Eternidade (R$ 34,50, 256 páginas), uma fascinante narrativa sobre viagens no tempo e engenharia histórica.','8,10','livraria-raizes:v1','2026-09-29 18:02:05'),
+(31,6,'USER','Me indique livros baratos de ficção científica.','','','2026-09-29 18:10:00'),
+(32,6,'ASSISTANT','Recomendo Duna por R$ 69,90 e O Programador Pragmático por R$ 84,90.','7,14','livraria-raizes:v1','2026-09-29 18:10:05');
+
+INSERT INTO `chat_feedback` (`id`, `mensagem_id`, `cliente_id`, `avaliacao`, `comentario`, `incorporado_treino`, `data_avaliacao`) VALUES
+(1,2,14,'UTIL','Recomendações certeiras para meu perfil de Sci-Fi e programação!',1,'2026-09-25 10:02:00'),
+(2,4,14,'NAO_UTIL','Pedi romance leve e sugeriu livro de programação.',1,'2026-09-25 10:06:00'),
+(3,6,14,'UTIL','Filtro de preço e categoria muito preciso, ainda lembrou o que eu já comprei.',1,'2026-09-25 10:11:00'),
+(4,8,14,'UTIL','Ótima trilha de leitura complementar!',1,'2026-09-25 10:16:00'),
+(5,10,15,'UTIL','Adorei as sugestões de fantasia e suspense, bem diferentes e alinhadas ao meu gosto.',1,'2026-09-25 11:02:00'),
+(6,12,15,'UTIL','Respondeu exatamente o número de páginas, preço e sinopse.',1,'2026-09-25 11:09:00'),
+(7,14,15,'NAO_UTIL','Resposta fora do tema: pedi thriller psicológico e indicou Clean Code.',1,'2026-09-25 11:13:00'),
+(8,16,15,'UTIL','Gostei das sugestões de conteúdos complementares sobre mitologia.',1,'2026-09-25 11:19:00'),
+(9,18,1,'UTIL','Explicação clara da diferença entre os dois livros.',1,'2026-09-26 14:03:00'),
+(10,20,1,'UTIL','Listou todos os livros de tecnologia em estoque corretamente.',1,'2026-09-26 14:11:00'),
+(11,22,2,'UTIL','Indicação excelente para manutenção de legado.',1,'2026-09-27 16:06:00'),
+(12,24,2,'UTIL','Ótimas opções curtas de mistério clássico.',1,'2026-09-27 16:13:00'),
+(13,26,10,'UTIL','Comparação muito boa com 1984.',1,'2026-09-28 09:33:00'),
+(14,28,10,'UTIL','Sinopse e preço corretos.',0,'2026-09-28 09:41:00'),
+(15,30,11,'UTIL','Excelentes opções de Asimov que eu ainda não li.',0,'2026-09-29 18:03:00'),
+(16,32,11,'NAO_UTIL','Pedi livros baratos de ficção científica e sugeriu livros caros e fora da categoria.',0,'2026-09-29 18:11:00');
+
+-- Registro inicial de versão do modelo ajustado (QLoRA)
+INSERT INTO `ia_versoes_modelo` (`id`, `versao`, `modelo_base`, `nome_modelo_ollama`, `total_exemplos_treino`, `qtd_vendas_usadas`, `qtd_feedbacks_usados`, `loss_inicial`, `loss_final`, `observacoes`, `ativo`, `data_treinamento`) VALUES
+(1,'v1.0-qlora','Qwen2.5-1.5B-Instruct (QLoRA 4-bit)','livraria-raizes',120,54,13,2.3450,0.6120,'Primeiro ciclo de ajuste fino supervisionado (QLoRA r=16, alpha=32, 3 épocas no Google Colab T4) com histórico de vendas, catálogo completo de 21 livros e 13 feedbacks históricos.',1,'2026-10-01 12:00:00');
 
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

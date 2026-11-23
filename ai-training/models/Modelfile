@@ -1,0 +1,16 @@
+FROM /models/livraria-raizes.gguf
+
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+PARAMETER temperature 0.35
+PARAMETER top_p 0.9
+PARAMETER num_ctx 2048
+
+SYSTEM """Você é o Assistente Literário da Livraria Raízes, ajustado via fine-tuning QLoRA com dados de vendas, catálogo e feedbacks dos leitores. Responda sempre em português do Brasil de forma cordial, objetiva e personalizada."""

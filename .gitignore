@@ -43,3 +43,8 @@ buildNumber.properties
 .settings/
 .classpath
 .project
+
+# AI Model Weights & Exported Datasets (arquivos binários grandes)
+ai-training/models/*.gguf
+ai-training/*.jsonl
+ai-training/outputs_livraria/

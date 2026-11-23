@@ -31,7 +31,9 @@ import java.util.List;
     "/cliente/adicionar_cartao",
     "/cliente/excluir_cartao",
     "/cliente/tornar_principal_endereco",
-    "/cliente/tornar_principal_cartao"
+    "/cliente/tornar_principal_cartao",
+    "/cliente/selecionar_ativo",
+    "/cliente/salvar_preferencias"
 })
 public class ClienteServlet extends HttpServlet {
 
@@ -517,6 +519,55 @@ public class ClienteServlet extends HttpServlet {
             } catch (Exception e) {
                 e.printStackTrace();
                 resp.sendRedirect(req.getContextPath() + "/admin/clientes?editId=" + req.getParameter("id") + "&erro=true&msg=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : e.toString(), "UTF-8"));
+            }
+        } else if (path.equals("/cliente/selecionar_ativo")) {
+            try {
+                int clienteId = Integer.parseInt(req.getParameter("clienteId"));
+                br.com.livraria.util.ClienteSessaoUtil.definirClienteAtivoId(req, clienteId);
+                String redirect = req.getParameter("redirect");
+                if (redirect != null && redirect.startsWith("/cliente/")) {
+                    resp.sendRedirect(req.getContextPath() + redirect);
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/cliente/conta?trocaCliente=ok");
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Não foi possível selecionar o cliente.", "UTF-8"));
+            }
+        } else if (path.equals("/cliente/salvar_preferencias")) {
+            try {
+                int clienteId = br.com.livraria.util.ClienteSessaoUtil.obterClienteAtivoId(req);
+                String idParam = req.getParameter("clienteId");
+                if (idParam != null && !idParam.trim().isEmpty()) {
+                    clienteId = Integer.parseInt(idParam.trim());
+                }
+
+                br.com.livraria.dominio.PreferenciaCliente pref = new br.com.livraria.dominio.PreferenciaCliente();
+                pref.setClienteId(clienteId);
+                pref.setAutoresFavoritos(req.getParameter("autores_favoritos"));
+                pref.setTemasInteresse(req.getParameter("temas_interesse"));
+                pref.setEstiloLeitura(req.getParameter("estilo_leitura"));
+
+                String[] catsParam = req.getParameterValues("categoriasIds");
+                java.util.List<Integer> catIds = new java.util.ArrayList<>();
+                if (catsParam != null) {
+                    for (String cs : catsParam) {
+                        try {
+                            catIds.add(Integer.parseInt(cs.trim()));
+                        } catch (NumberFormatException ignored) {}
+                    }
+                }
+
+                new br.com.livraria.dao.PreferenciaClienteDAO().salvarOuAtualizar(pref, catIds);
+                String redirect = req.getParameter("redirect");
+                if (redirect != null && redirect.startsWith("/cliente/")) {
+                    resp.sendRedirect(req.getContextPath() + redirect + "?prefSalva=ok");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/cliente/conta?prefSalva=ok");
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                resp.sendRedirect(req.getContextPath() + "/cliente/conta?erro=true&msg=" + java.net.URLEncoder.encode("Erro ao salvar preferências literárias.", "UTF-8"));
             }
         }
     }

@@ -12,6 +12,20 @@ services:
       - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/init.sql
     restart: always
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: livraria_ollama
+    ports:
+      - "11434:11434"
+    environment:
+      OLLAMA_MODEL: livraria-raizes
+      OLLAMA_KEEP_ALIVE: 24h
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./ai-training/models:/models
+    entrypoint: ["/bin/sh", "-c", "tr -d '\\r' < /models/ollama-entrypoint.sh | sh"]
+    restart: always
+
   app:
     build: .
     container_name: livraria_app
@@ -23,8 +37,12 @@ services:
       DB_NAME: livraria
       DB_USER: root
       DB_PASS: root
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: livraria-raizes
+      OLLAMA_TIMEOUT_SEC: 120
     depends_on:
       - db
+      - ollama
     restart: always
 
   phpmyadmin:
@@ -38,3 +56,6 @@ services:
     depends_on:
       - db
     restart: always
+
+volumes:
+  ollama_data:

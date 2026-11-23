@@ -22,13 +22,32 @@
   <div class="between wrapflex" style="align-items:flex-end">
     <div>
       <h1 class="page-title">Minha Conta</h1>
-      <p class="page-sub">Cadastre, altere, consulte e inative seus dados, endereços e cartões.</p>
+      <p class="page-sub">Cadastre, altere, consulte e inative seus dados, preferências literárias, endereços e cartões.</p>
     </div>
-    <div style="display:flex; gap: 10px;">
+    <div style="display:flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <form id="formSelecionarCliente" action="${pageContext.request.contextPath}/cliente/selecionar_ativo" method="post" style="display:flex; align-items:center; gap: 6px;">
+        <label for="selectClienteAtivo" class="small muted" style="white-space:nowrap;">Cliente ativo:</label>
+        <select id="selectClienteAtivo" name="clienteId" class="field field-card" style="width:auto; min-width:210px; padding: 0.45rem 0.75rem; font-size:0.8rem;" onchange="this.form.submit()">
+          <c:forEach var="cli" items="${todosClientes}">
+            <option value="${cli.id}" ${cli.id == cliente.id ? 'selected' : ''}>#${cli.id} — ${cli.nome}</option>
+          </c:forEach>
+        </select>
+      </form>
       <button class="btn btn-warning" onclick="$('#modalSenha').css('display','flex')">Alterar Senha</button>
       <button class="btn btn-danger">Inativar Conta</button>
     </div>
   </div>
+
+  <c:if test="${param.trocaCliente == 'ok'}">
+    <div style="background-color: #d1fae5; color: #065f46; padding: 12px 16px; margin-top: 16px; border-radius: 6px; font-size: 0.875rem;">
+      Cliente ativo alterado para <strong>${cliente.nome}</strong>. Todos os pedidos, preferências, cupons, trocas e o chatbot agora refletem este perfil.
+    </div>
+  </c:if>
+  <c:if test="${param.prefSalva == 'ok'}">
+    <div style="background-color: #d1fae5; color: #065f46; padding: 12px 16px; margin-top: 16px; border-radius: 6px; font-size: 0.875rem;">
+      Preferências salvas com sucesso!
+    </div>
+  </c:if>
 
   <c:if test="${param.erro == 'true'}">
     <div style="background-color: #f8d7da; color: #721c24; padding: 15px; margin-top: 20px; border-radius: 5px;">
@@ -54,6 +73,46 @@
       </div>
       <div class="row gap-3 mt-6" style="justify-content:flex-end">
         <button type="submit" class="btn btn-leaf">Salvar Alterações</button>
+      </div>
+    </section>
+  </form>
+
+  <!-- Preferências -->
+  <form id="formPreferencias" class="section" action="${pageContext.request.contextPath}/cliente/salvar_preferencias" method="post">
+    <input type="hidden" name="clienteId" value="${cliente.id}" />
+    <section class="card section">
+      <h2 class="serif" style="font-size:1.25rem">Preferências</h2>
+
+      <div class="mt-6">
+        <label class="lbl">Categorias Favoritas</label>
+        <div class="pref-chips mt-2">
+          <c:forEach var="cat" items="${todasCategorias}">
+            <label class="pref-chip">
+              <input type="checkbox" name="categoriasIds" value="${cat.id}" ${preferencias.possuiCategoria(cat.id) ? 'checked' : ''} />
+              <span>${cat.nome}</span>
+            </label>
+          </c:forEach>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-6" style="gap:1.25rem">
+        <div>
+          <label class="lbl" for="autoresFavoritos">Autores Favoritos</label>
+          <input id="autoresFavoritos" class="field field-card" type="text" name="autores_favoritos" value="${preferencias.autoresFavoritos}" placeholder="Ex.: Isaac Asimov, J.R.R. Tolkien, Agatha Christie" />
+        </div>
+        <div>
+          <label class="lbl" for="estiloLeitura">Estilo / Ritmo de Leitura</label>
+          <input id="estiloLeitura" class="field field-card" type="text" name="estilo_leitura" value="${preferencias.estiloLeitura}" placeholder="Ex.: Técnico e reflexivo, Épico e envolvente, Leve e rápido" />
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label class="lbl" for="temasInteresse">Temas e Assuntos de Interesse</label>
+        <input id="temasInteresse" class="field field-card" type="text" name="temas_interesse" value="${preferencias.temasInteresse}" placeholder="Ex.: Inteligência artificial, mundos mágicos, investigação criminal, engenharia de software" />
+      </div>
+
+      <div class="row gap-3 mt-6" style="justify-content:flex-end">
+        <button id="btnSalvarPreferencias" type="submit" class="btn btn-leaf">Salvar Preferências</button>
       </div>
     </section>
   </form>
@@ -313,7 +372,8 @@
   </div>
 </div>
 
-<script src="../js/app.js"></script>
+<div id="chat-fab"></div>
+<script src="../js/app.js?v=7"></script>
 
 <script>
 $(document).ready(function() {
