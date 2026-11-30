@@ -13,7 +13,7 @@ var adminLinks = [
   { href: "/admin/clientes", label: "Clientes" },
   { href: "/admin/trocas", label: "Trocas" },
   { href: "/admin/cupons", label: "Cupons" },
-  { href: "/admin/ia", label: "IA & Treinamento" }
+  { href: "/admin/ia", label: "IA e Treinamento" }
 ];
 
 function currentPath() {

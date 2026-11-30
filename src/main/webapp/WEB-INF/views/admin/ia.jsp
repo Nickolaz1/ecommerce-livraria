@@ -75,11 +75,11 @@
   </section>
 
   <!-- Pipeline de Ajuste Fino Contínuo -->
-  <section class="card section mt-8">
+  <!-- <section class="card section mt-8">
     <div class="between wrapflex">
       <div>
         <h2 class="serif" style="font-size:1.25rem">Pipeline de Ajuste Fino Contínuo (QLoRA -> GGUF -> Ollama)</h2>
-        <p class="small muted mt-2">Como novos dados de vendas e feedbacks registrados no chat passam a ser incorporados ao modelo de IA (RNF0044, item 3):</p>
+        <p class="small muted mt-2">Como novos dados de vendas e feedbacks registrados no chat passam a ser incorporados ao modelo de IA:</p>
       </div>
       <a href="${pageContext.request.contextPath}/admin/ia/exportar-dataset" class="btn btn-dark">Baixar dataset_treino_livraria.jsonl</a>
     </div>
@@ -107,7 +107,7 @@
       <summary class="small link-leaf">Visualizar prévia do dataset JSONL gerado em tempo real (primeiras 6 amostras)</summary>
       <pre style="margin-top:.75rem; background:var(--muted); border:1px solid var(--border); border-radius:8px; padding:1rem; font-size:0.72rem; overflow-x:auto; white-space:pre-wrap;"><c:out value="${datasetPreview}" /></pre>
     </details>
-  </section>
+  </section> -->
 
   <!-- Tabela de Feedbacks Registrados -->
   <section class="section mt-8">
